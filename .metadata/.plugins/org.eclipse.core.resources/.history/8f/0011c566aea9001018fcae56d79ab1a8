@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <title>Financial Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="financial dashboard, analytics, FinAegis">
+    <meta name="description" content="FinAegis: Real-time financial analytics for informed decision-making and wealth creation.">
+
+    <!-- Favicon -->
+    <link th:href="@{/user/img/finance-icon.png}" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link th:href="@{/user/lib/animate/animate.min.css}" rel="stylesheet">
+    <link th:href="@{/user/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link th:href="@{/user/css/bootstrap.min.css}" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link th:href="@{/user/css/style.css}" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Header: Teal to Indigo Gradient (Modern & Trustworthy) */
+            --header-primary: #14b8a6;
+            --header-secondary: #4f46e5;
+            --header-bg: linear-gradient(135deg, #14b8a6, #4f46e5);
+            /* Body: Light Cyan (Clean & Approachable) */
+            --body-bg: #e0f2fe;
+            --body-accent: #bae6fd;
+            /* Footer: Deep Charcoal (Professional & Grounded) */
+            --footer-bg: #111827;
+            --footer-text: #d1d5db;
+            /* Accent: Vibrant Teal for Buttons/Icons */
+            --accent-primary: #0ea5e9;
+            --accent-rgb: 14, 165, 233;
+            /* Text: Dark Slate for High Contrast */
+            --text-dark: #1f2937;
+            --border-light: #7dd3fc;
+        }
+
+        body {
+            background-color: var(--body-bg);
+            overflow-x: hidden;
+            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Roboto Slab', serif;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .container-xxl {
+            width: 100%;
+            max-width: 100%;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .hero-header .container {
+            max-width: 100%;
+        }
+
+        section {
+            padding-left: 15px;
+            padding-right: 15px;
+            background-color: var(--body-bg);
+        }
+
+        .navbar {
+            padding: 15px;
+            background: var(--header-bg) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-primary {
+            color: var(--accent-primary) !important;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #0284c7;
+            border-color: #0284c7;
+            transform: translateY(-2px);
+        }
+
+        .navbar-brand h1 {
+            font-family: 'Roboto Slab', serif;
+            font-size: 1.8rem;
+            color: #fff !important;
+        }
+
+        .navbar-nav .nav-link {
+            color: #e2e8f0 !important;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .navbar-nav .nav-link.active {
+            color: var(--accent-primary) !important;
+        }
+
+        .hero-header {
+            background: var(--header-bg);
+            padding: 5rem 0;
+        }
+
+        .hero-header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .breadcrumb-item a, .breadcrumb-item {
+            color: rgb(128, 0, 0) !important;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+            border-radius: 10px;
+            background-color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 12px 20px rgba(14, 165, 233, 0.25);
+            transform: translateY(-5px);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .alert-danger {
+            background-color: var(--body-accent);
+            color: var(--text-dark);
+            border-color: var(--border-light);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            border-radius: 8px;
+        }
+
+        .footer {
+            background-color: var(--footer-bg) !important;
+            color: var(--footer-text) !important;
+        }
+
+        .footer a {
+            color: var(--footer-text);
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .footer a:hover {
+            color: var(--accent-primary);
+        }
+
+        .footer .section-title {
+            color: var(--accent-primary) !important;
+        }
+
+        .copyright a {
+            color: var(--accent-primary);
+        }
+
+        /* Enhanced Spinner */
+        #spinner {
+            background: var(--header-bg);
+            z-index: 9999;
+        }
+
+        .spinner-border {
+            width: 5rem;
+            height: 5rem;
+            border-width: 0.5em;
+            border-color: rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            animation: spinner-border 0.7s linear infinite;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.7), inset 0 0 20px rgba(255, 255, 255, 0.2);
+            position: relative;
+            border-radius: 50%;
+        }
+
+        .spinner-border::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2.5rem;
+            height: 2.5rem;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%230ea5e9"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>') no-repeat center;
+            background-size: contain;
+            opacity: 0.95;
+            animation: icon-pulse 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes spinner-border {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes icon-pulse {
+            from { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+        }
+
+        .container-xxl.py-5 {
+            background: linear-gradient(to bottom, #fff 0%, var(--body-bg) 100%);
+        }
+    </style>
+</head>
+
+<body>
+<div class="container-xxl p-0">
+
+    <!-- Spinner Start -->
+    <div id="spinner" class="show position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    <!-- Spinner End -->
+
+    <!-- Navbar & Hero Start -->
+    <div class="container-xxl position-relative p-0">
+        <nav class="navbar navbar-expand-lg navbar-dark px-4 px-lg-5 py-3 py-lg-0">
+            <a href="#" class="navbar-brand p-0">
+                <h1 class="text-light m-0"><i class="fas fa-chart-line" aria-hidden="true"></i>ProfitVision</h1>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="fas fa-bars"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto py-0 pe-4">
+                    <a th:href="@{/user_predict}" class="nav-item nav-link active">Dashboard</a>
+                    <a th:href="@{/user_profile}" class="nav-item nav-link">My Profile</a>
+                </div>
+                <a th:href="@{/log_out}" class="btn btn-primary py-2 px-4">Logout</a>
+            </div>
+        </nav>
+
+        <div class="container-xxl py-5 hero-header mb-5">
+            <div class="container text-center my-5 pt-5 pb-4">
+                <h1 class="display-3 text-dark mb-3 animate__animated animate__fadeInLeft">User Dashboard</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center text-uppercase">
+                        <li class="breadcrumb-item"><a href="#">Home</a></li>
+                        <li class="breadcrumb-item text-warning active" aria-current="page">Dashboard</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <!-- Navbar & Hero End -->
+
+    <div class="row container col-11 m-auto">
+        <h2 class="mb-4">ProfitVision: Empowering Wealth Creation with Real-Time Financial Insights</h2>
+        <div class="col-6">
+            <img src="https://png.pngtree.com/thumb_back/fw800/background/20250429/pngtree-advanced-data-analytics-dashboard-visualizing-financial-metrics-on-laptop-screen-image_17238344.jpg" alt="Financial Dashboard" class="img-fluid rounded" style="max-width: 500px;">
+        </div>
+        <div class="card col-6">
+            <div class="bg-image hover-overlay ripple" data-mdb-ripple-color="light">
+                <!-- Optional image in card -->
+            </div>
+            <div class="card-body">
+                <h3 class="card-title">ProfitVision Analytics</h3>
+                <p class="alert alert-danger" style="text-align:justify;">
+                    ProfitVision delivers real-time insights into your financial performance, providing a comprehensive view of key metrics to drive informed decision-making. Our platform empowers businesses and individuals to monitor financial health, optimize strategies, and achieve sustainable growth with intuitive analytics and actionable insights.
+                </p>
+                <div class="text-center mt-4">
+                    <a th:href="@{/user_predict}" class="btn btn-primary col-6">View Insights</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages using Thymeleaf -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <div th:if="${#lists.isNotEmpty(messages)}" th:each="message : ${messages}">
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            var level = '[[${message.level}]]'.toLowerCase();
+            var text = '[[${message.text}]]';
+            if (level === 'info') {
+                swal("Info :)", text, "info");
+            } else if (level === 'warning') {
+                swal("Warning!", text, "warning");
+            } else if (level === 'error') {
+                swal("Error :)", text, "error");
+            } else if (level === 'success') {
+                swal("Success :)", text, "success");
+            }
+            /*]]>*/
+        </script>
+    </div>
+
+    <!-- Footer Start -->
+    <div class="container-fluid footer pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
+        <div class="container py-5">
+            <div class="row g-5">
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">Company</h4>
+                    <a class="btn btn-link" th:href="@{/user_dashboard}">Dashboard</a>
+                    <a class="btn btn-link" th:href="@{/user_profile}">My Profile</a>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">Contact</h4>
+                    <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>LB Nagar, Hyderabad</p>
+                    <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+91 8500221170</p>
+                    <p class="mb-2"><i class="fa fa-envelope me-3"></i>info@FinAegis.in</p>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">Opening</h4>
+                    <h5 class="text-light fw-normal">Monday - Saturday</h5>
+                    <p>09AM - 09PM</p>
+                    <div class="d-flex pt-2">
+                        <a class="btn btn-outline-light btn-social" href="#"><i class="fab fa-twitter"></i></a>
+                        <a class="btn btn-outline-light btn-social" href="#"><i class="fab fa-facebook-f"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="copyright">
+                <div class="row">
+                    <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                        &copy; All Rights Reserved. Designed By <a class="border-bottom" href="https://FinAegis.in" target="_blank">FinAegis.in</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Footer End -->
+
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+</div>
+
+<!-- JavaScript Libraries -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/user/lib/wow/wow.min.js}"></script>
+<script th:src="@{/user/lib/easing/easing.min.js}"></script>
+<script th:src="@{/user/lib/waypoints/waypoints.min.js}"></script>
+<script th:src="@{/user/lib/counterup/counterup.min.js}"></script>
+<script th:src="@{/user/lib/owlcarousel/owl.carousel.min.js}"></script>
+<script th:src="@{/user/lib/tempusdominus/js/moment.min.js}"></script>
+<script th:src="@{/user/lib/tempusdominus/js/moment-timezone.min.js}"></script>
+<script th:src="@{/user/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js}"></script>
+
+<script th:src="@{/user/js/main.js}"></script>
+</body>
+</html>

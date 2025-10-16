@@ -1,0 +1,478 @@
+package com.financial.www.service;
+
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.financial.www.model.DatasetFile;
+import com.financial.www.model.MLModelResult;
+import com.financial.www.repository.DatasetFileRepository;
+import com.financial.www.repository.MLModelResultRepository;
+
+import tech.tablesaw.api.DoubleColumn;
+import tech.tablesaw.api.Row;
+import tech.tablesaw.api.StringColumn;
+import tech.tablesaw.api.Table;
+import tech.tablesaw.columns.Column;
+import weka.classifiers.Evaluation;
+import weka.classifiers.functions.LinearRegression;
+import weka.classifiers.meta.Vote;
+import weka.classifiers.trees.RandomForest;
+import weka.core.Attribute;
+import weka.core.DenseInstance;
+import weka.core.Instance;
+import weka.core.Instances;
+import weka.core.SelectedTag;
+
+@Service
+public class DatasetFileService {
+
+  
+    @Autowired
+    private DatasetFileRepository datasetRepository;
+    
+
+    @Autowired
+    private MLModelResultRepository mlModelResultRepository;
+
+    // Read CSV from DB content
+    public List<Map<String, String>> readCsvFull(Long id) {
+        List<Map<String, String>> rows = new ArrayList<>();
+
+        return datasetRepository.findById(id).map(dataset -> {
+            try {
+                byte[] contentBytes = datasetRepository.getContentById(id);
+
+                if (contentBytes == null) {
+                    System.err.println("Error: No content found for dataset ID " + id);
+                    return rows;
+                }
+
+                InputStream inputStream = new ByteArrayInputStream(contentBytes);
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+
+                    String headerLine = br.readLine();
+                    if (headerLine == null) return rows;
+
+                    String[] headers = headerLine.split(",");
+                    String line;
+
+                    while ((line = br.readLine()) != null) {
+                        String[] values = line.split(",");
+                        Map<String, String> rowMap = new LinkedHashMap<>();
+
+                        for (int i = 0; i < headers.length; i++) {
+                            String value = i < values.length ? values[i] : "";
+                            rowMap.put(headers[i], value);
+                        }
+
+                        rows.add(rowMap);
+                    }
+                }
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            return rows;
+        }).orElse(rows);
+    }
+
+
+    // Optional helper to get DatasetFile by ID
+    public Optional<DatasetFile> getDatasetById(Long id) {
+        return datasetRepository.findById(id);
+    }
+    
+   
+    public Map<String, Object> runEnsemble(Long datasetId) throws Exception {
+        String modelName = "EnsembleRegressionModel";
+
+        // 1. Load dataset
+        DatasetFile dataset = datasetRepository.findById(datasetId)
+                .orElseThrow(() -> new RuntimeException("Dataset not found"));
+        String datasetName = dataset.getFileName();
+
+        // 2. Check cache
+        Optional<MLModelResult> existing = mlModelResultRepository.findByModelNameAndDatasetName(modelName, datasetName);
+        if (existing.isPresent()) {
+            Map<String, Object> cached = new LinkedHashMap<>();
+            cached.put("R2", existing.get().getAccuracy());
+            cached.put("MSE", existing.get().getMse());
+            cached.put("MAE", existing.get().getMae());
+            cached.put("predictedValue", existing.get().getPredictedValue());
+            System.out.println("✅ Returning cached result from DB: " + cached);
+            return cached;
+        }
+
+        // 3. Load CSV
+        InputStream inputStream = new ByteArrayInputStream(dataset.getContent());
+        Table data;
+        try (Reader reader = new InputStreamReader(inputStream)) {
+            data = Table.read().csv(reader);
+        }
+
+        // 4. Target column (last column, numeric)
+        String targetColumn = data.column(data.columnCount() - 1).name();
+
+        // 5. Remove missing rows
+        data = data.dropRowsWithMissingValues();
+
+        // 6. Split train/test (70/30)
+        int total = data.rowCount();
+        int trainSize = (int) (0.7 * total);
+        List<Integer> indices = new ArrayList<>();
+        for (int i = 0; i < total; i++) indices.add(i);
+        Collections.shuffle(indices, new Random(42));
+
+        Table trainTable = Table.create(data.name());
+        Table testTable = Table.create(data.name());
+        for (Column<?> col : data.columns()) {
+            trainTable.addColumns(col.emptyCopy());
+            testTable.addColumns(col.emptyCopy());
+        }
+
+        for (int i = 0; i < total; i++) {
+            Row row = data.row(i);
+            if (indices.subList(0, trainSize).contains(i)) {
+                trainTable.addRow(row);
+            } else {
+                testTable.addRow(row);
+            }
+        }
+
+        // 7. Convert to Weka Instances
+        Instances trainInstances = tableToInstances(trainTable, targetColumn);
+        Instances testInstances = tableToInstances(testTable, targetColumn);
+        trainInstances.setClassIndex(trainInstances.numAttributes() - 1);
+        testInstances.setClassIndex(testInstances.numAttributes() - 1);
+
+        // 8. Create models
+        weka.classifiers.Classifier model1 = new LinearRegression();
+        weka.classifiers.Classifier model2 = new RandomForest();
+
+        // 9. Ensemble (Averaging for regression)
+        Vote ensemble = new Vote();
+        ensemble.setClassifiers(new weka.classifiers.Classifier[]{model1, model2});
+        ensemble.setCombinationRule(new SelectedTag(Vote.AVERAGE_RULE, Vote.TAGS_RULES));
+
+        // 10. Train and evaluate
+        ensemble.buildClassifier(trainInstances);
+        Evaluation eval = new Evaluation(trainInstances);
+        eval.evaluateModel(ensemble, testInstances);
+
+        double r2 = eval.correlationCoefficient() * 100;
+        double mse = eval.rootMeanSquaredError();
+        double mae = eval.meanAbsoluteError();
+        double predictedValue = predictExample(ensemble, testInstances);
+
+        Map<String, Object> results = new LinkedHashMap<>();
+        results.put("R2", r2);
+        results.put("MSE", mse);
+        results.put("MAE", mae);
+        results.put("predictedValue", predictedValue);
+
+        // 11. Save to DB (set precision & recall to 0.0 to avoid null)
+        MLModelResult modelResult = new MLModelResult();
+        modelResult.setModelName(modelName);
+        modelResult.setDatasetName(datasetName);
+        modelResult.setAccuracy(r2); // using accuracy field for R²
+        modelResult.setMse(mse);
+        modelResult.setMae(mae);
+        modelResult.setPredictedValue(predictedValue);
+        modelResult.setPrecision(0.0); // required NOT NULL field
+        modelResult.setRecall(0.0);    // required NOT NULL field
+        mlModelResultRepository.save(modelResult);
+
+        System.out.println("✅ Ensemble Regression Results: " + results);
+        return results;
+    }
+
+    // Predict first row
+    private double predictExample(weka.classifiers.Classifier model, Instances data) throws Exception {
+        Instance sample = data.get(0);
+        return model.classifyInstance(sample);
+    }
+
+    // Convert Tablesaw Table → Weka Instances
+    private Instances tableToInstances(Table table, String targetColumn) {
+        ArrayList<Attribute> attrs = new ArrayList<>();
+        Map<String, Map<String, Integer>> categoricalMap = new HashMap<>();
+
+        for (Column<?> col : table.columns()) {
+            if (!col.name().equals(targetColumn)) {
+                if (col instanceof StringColumn) {
+                    List<String> uniqueValues = ((StringColumn) col).unique().asList();
+                    attrs.add(new Attribute(col.name(), new ArrayList<>(uniqueValues)));
+                    Map<String, Integer> valIndex = new HashMap<>();
+                    for (int i = 0; i < uniqueValues.size(); i++) valIndex.put(uniqueValues.get(i), i);
+                    categoricalMap.put(col.name(), valIndex);
+                } else {
+                    attrs.add(new Attribute(col.name()));
+                }
+            }
+        }
+
+        // Target column (numeric)
+        attrs.add(new Attribute(targetColumn));
+        Instances instances = new Instances("FinancialData", attrs, table.rowCount());
+
+        for (Row row : table) {
+            double[] vals = new double[attrs.size()];
+            int i = 0;
+            for (Column<?> col : table.columns()) {
+                if (!col.name().equals(targetColumn)) {
+                    if (col instanceof StringColumn) {
+                        String val = row.getString(col.name());
+                        vals[i++] = categoricalMap.get(col.name()).get(val);
+                    } else {
+                        vals[i++] = parseDouble(row.getObject(col.name()));
+                    }
+                }
+            }
+            vals[i] = parseDouble(row.getObject(targetColumn));
+            instances.add(new DenseInstance(1.0, vals));
+        }
+        return instances;
+    }
+    private double meanProfit = 0.0; // fallback for tiny datasets
+
+    /**
+     * Load and train the ensemble safely for user input prediction
+     */
+    private Vote trainedEnsemble; // ensemble model
+    private Instances trainingInstances; // Weka structure
+    private Map<String, Map<String, Integer>> categoricalMap; // categorical mapping
+    private Map<String, Double> numericMeans; // numeric column means
+
+    /**
+     * Load and train the ensemble safely for user input prediction
+     */
+    public void loadTrainedModelSafe(Long datasetId) throws Exception {
+        if (trainedEnsemble != null) return; // already trained
+
+        // 1️⃣ Load dataset
+        DatasetFile dataset = datasetRepository.findById(datasetId)
+                .orElseThrow(() -> new RuntimeException("Dataset not found"));
+
+        InputStream inputStream = new ByteArrayInputStream(dataset.getContent());
+        Table data;
+        try (Reader reader = new InputStreamReader(inputStream)) {
+            data = Table.read().csv(reader);
+        }
+
+        // 2️⃣ Drop rows with missing values
+        data = data.dropRowsWithMissingValues();
+
+        String targetColumn = "Profit"; // target column
+        ArrayList<Attribute> attrs = new ArrayList<>();
+        categoricalMap = new HashMap<>();
+        numericMeans = new HashMap<>();
+
+        // 3️⃣ Prepare attributes & calculate numeric means
+        for (Column<?> col : data.columns()) {
+            if (col.name().equals(targetColumn)) continue;
+
+            if (col instanceof StringColumn) {
+                List<String> uniqueValues = ((StringColumn) col).unique().asList();
+                attrs.add(new Attribute(col.name(), new ArrayList<>(uniqueValues)));
+
+                Map<String, Integer> valIndex = new HashMap<>();
+                for (int i = 0; i < uniqueValues.size(); i++) valIndex.put(uniqueValues.get(i), i);
+                categoricalMap.put(col.name(), valIndex);
+
+            } else {
+                attrs.add(new Attribute(col.name()));
+
+                // Compute mean for numeric column
+                double sum = 0.0;
+                int count = 0;
+                for (int r = 0; r < col.size(); r++) {
+                    double val = parseDoubleClean(col.get(r).toString(), col.name());
+                    if (!Double.isNaN(val)) {
+                        sum += val;
+                        count++;
+                    }
+                }
+                numericMeans.put(col.name(), count > 0 ? sum / count : 0.0);
+            }
+        }
+
+        // Add target column
+        attrs.add(new Attribute(targetColumn));
+
+        // 4️⃣ Build Weka Instances
+        trainingInstances = new Instances("FinancialData", attrs, data.rowCount());
+        trainingInstances.setClassIndex(trainingInstances.numAttributes() - 1);
+
+        List<Row> rows = new ArrayList<>();
+        data.forEach(rows::add);
+
+        for (Row row : rows) {
+            double[] vals = new double[attrs.size()];
+            int i = 0;
+            for (Column<?> col : data.columns()) {
+                if (col.name().equals(targetColumn)) continue;
+
+                if (col instanceof StringColumn) {
+                    vals[i++] = categoricalMap.get(col.name()).get(row.getString(col.name()));
+                } else {
+                    vals[i++] = parseDoubleClean(row.getObject(col.name()).toString(), col.name());
+                }
+            }
+            vals[attrs.size() - 1] = parseDoubleClean(row.getObject(targetColumn).toString(), targetColumn);
+            trainingInstances.add(new DenseInstance(1.0, vals));
+        }
+
+        // 5️⃣ Train ensemble
+        LinearRegression lr = new LinearRegression();
+        RandomForest rf = new RandomForest();
+
+        trainedEnsemble = new Vote();
+        trainedEnsemble.setClassifiers(new weka.classifiers.Classifier[]{lr, rf});
+        trainedEnsemble.setCombinationRule(new SelectedTag(Vote.AVERAGE_RULE, Vote.TAGS_RULES));
+
+        trainedEnsemble.buildClassifier(trainingInstances);
+
+        System.out.println("✅ Ensemble trained safely for user input prediction");
+    }
+
+    /**
+     * Predict profit from Thymeleaf form input
+     */
+    /**
+     * Predict profit from Thymeleaf form input
+     */
+    public double predictProfitFromForm(Map<String, String> inputParams) throws Exception {
+        if (trainedEnsemble == null || trainingInstances == null)
+            throw new RuntimeException("Model not trained yet. Call loadTrainedModelSafe() first!");
+
+        // 🔑 Map form field names to dataset attribute names
+        Map<String, String> fieldMapping = new HashMap<>();
+        fieldMapping.put("Units_Sold", "Units Sold");
+        fieldMapping.put("Manufacturing_Price", "Manufacturing Price");
+        fieldMapping.put("Sale_Price", "Sale Price");
+        fieldMapping.put("Gross_Sales", "Gross Sales");
+        fieldMapping.put("Discounts", "Discounts");
+        fieldMapping.put("Sales", "Sales");
+        fieldMapping.put("COGS", "COGS");
+        fieldMapping.put("Segment", "Segment");
+        fieldMapping.put("Country", "Country");
+        fieldMapping.put("Product", "Product");
+        fieldMapping.put("Discount_Band", "Discount Band");
+
+        double[] inputVals = new double[trainingInstances.numAttributes()];
+        System.out.println("===== User Input Mapping =====");
+
+        for (int i = 0; i < trainingInstances.numAttributes() - 1; i++) {
+            String attrName = trainingInstances.attribute(i).name();
+
+            // 🔄 Look up the form field name
+            String formKey = fieldMapping.entrySet().stream()
+                    .filter(e -> e.getValue().equals(attrName))
+                    .map(Map.Entry::getKey)
+                    .findFirst()
+                    .orElse(attrName);
+
+            String userInput = inputParams.get(formKey);
+
+            if (categoricalMap.containsKey(attrName)) { // categorical
+                if (userInput == null || !categoricalMap.get(attrName).containsKey(userInput.trim())) {
+                    userInput = categoricalMap.get(attrName).keySet().iterator().next();
+                    System.out.println(attrName + " -> Missing/Invalid input, defaulting to: " + userInput);
+                } else {
+                    userInput = userInput.trim();
+                    System.out.println(attrName + " -> " + userInput);
+                }
+                inputVals[i] = categoricalMap.get(attrName).get(userInput);
+            } else { // numeric
+                double val = parseDoubleClean(userInput, attrName);
+                inputVals[i] = val;
+                System.out.println(attrName + " -> " + val);
+            }
+        }
+
+        inputVals[trainingInstances.numAttributes() - 1] = 0; // placeholder target
+        Instance newInstance = new DenseInstance(1.0, inputVals);
+        newInstance.setDataset(trainingInstances);
+
+        double predictedProfit = trainedEnsemble.classifyInstance(newInstance);
+        System.out.println("✅ Predicted profit safely: " + predictedProfit);
+        return predictedProfit;
+    }
+
+
+    /**
+     * Parse numeric safely with mean fallback
+     */
+    private double parseDoubleClean(String val, String attrName) {
+        if (val == null || val.trim().isEmpty()) {
+            return numericMeans.getOrDefault(attrName, 0.0);
+        }
+
+        String raw = val.trim();
+
+        // Remove common currency symbols and spaces
+        raw = raw.replaceAll("[\\s\\u00A0$₹€£¥]", "");
+
+        // Handle both comma and dot
+        int lastDot = raw.lastIndexOf('.');
+        int lastComma = raw.lastIndexOf(',');
+        try {
+            if (lastDot >= 0 && lastComma >= 0) {
+                if (lastComma > lastDot) {
+                    // comma decimal, dots thousands
+                    raw = raw.replace(".", "");
+                    raw = raw.replace(",", ".");
+                } else {
+                    // dot decimal, commas thousands
+                    raw = raw.replace(",", "");
+                }
+            } else if (lastComma >= 0 && lastDot < 0) {
+                // only commas
+                int commaCount = raw.length() - raw.replace(",", "").length();
+                int idx = raw.lastIndexOf(',');
+                if (commaCount == 1 && (raw.length() - idx - 1) == 2) {
+                    raw = raw.replace(",", "."); // decimal
+                } else {
+                    raw = raw.replace(",", ""); // thousands
+                }
+            } else {
+                raw = raw.replace(",", ""); // safe remove commas
+            }
+
+            // Remove stray non-numeric
+            raw = raw.replaceAll("[^0-9.\\-]", "");
+            if (raw.isEmpty() || raw.equals(".") || raw.equals("-")) {
+                return numericMeans.getOrDefault(attrName, 0.0);
+            }
+
+            return Double.parseDouble(raw);
+        } catch (Exception e) {
+            return numericMeans.getOrDefault(attrName, 0.0);
+        }
+    }
+
+
+    private double parseDouble(Object val) {
+        try {
+            return Double.parseDouble(val.toString());
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+
+}

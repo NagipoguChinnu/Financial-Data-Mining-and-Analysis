@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <title>Financial Security</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="financial security, AI fraud detection, FinAegis">
+    <meta name="description" content="FinAegis: AI-powered financial security framework for real-time fraud detection and prevention.">
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOEAAADhCAMAAAAJbSJIAAABL1BMVEX///8LL0X//v////3//f////sAKkUILUT8//8ML0Ntw5Ty9PREXGgJMUb//v0IMkkAHz5bcoDO1NYAIzcAK0KnrbMAHjoAJT4ACzKWoavd4+UnPk8AIDpvwpQKL0kAKEAAGTJoxpQAHzQAIj4AFzMAIDcAFjUAKj8AFS8AITItRVIAL0EACSe0vcMAJzkAJzbU2NcAGz2t2sQAACHEyc2GlJtCWm4vSF1leX94hIwZOE5whorS3uQcPlSVp6wgPkiru8Z7h5bIy9bk5eYABzg7UmCYmZxfcHW/z9EdNUPs8vY6SlJZaHN7i5IAFycAAByEmKjV6fLA1N6ftsRIZ3xugJGSqLjg9ujP696BxKOiy7kAEziAhomh1rO+385GVV6NyqpyuZeH0qgAABJMZWqcGvUrAAARtElEQVR4nO1cC3/SyLue3GcICbcAbYAADTehVFuJLV1ke7aHtc3CWdf9u9T1WKvH7/8ZzjvDnVILWoT6m8d1aWMI8+S9v/MGhDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OB4BTBFJpmmKoixueinrAcZIoq+SpOBNr2VtkHRdp6/mphfywBBNKju/4UVeHKeOX5x4dRt4gr7+NERlRUHPmqclN6lagGS6kKg2Gz5CigTY9OoeAKKC/F/cpKMJmqppAoOVPEw1L5CiSD+HHFuXsVDIij15mjp+yQiSWo1Ysb1q+69NL+1hUM9ZgpP+1Tv7J/IyNJBhSCBUkun9410bXKwpPmLvKpmNmOpYB17rv/aK2aGSTmAV94Nxn2ryYwU2zw1LsITfGpeuwwQ3DydbuPT8Ta/z26HgzoFj1ex60SI1YtwmCL6HGHuX9U0v9NtgIozaCYEcnjcqoJ+LJDhS1pL3KDMdjEz7ueNULs7/+5YBzovysPkICSKsoG5ZSHioqt5DEMyxtLvp5X4T6jly0MG/H9buZUicXPQR5qu4Wiax6HnyfhFSW+zgxxYzTBTfc5InqJk07pchoHL26ISopyznybn9lAj3OZqBEGvoMQnRhHK3nTPcJmrGBM1ZhqFQqI+FKIoiLTwkqLC2tSEAq9NPLaN0fp7+ShycgaMG0aiYwmNslMXXICkgQicbQZ67JEGguHcxfjujSkvn82dbShIrvlUz9lt6bUGqthiEWJ1hgnoercfj8XqjEX/1RcfbqqftBHG/oPjSSkrTumTQRrjVDpJiLpHOFXZ2djwMGqtIW+hlJfzUcHYu0KWxPEPgqCYNKxFWnVA2ES5ZkTqVqaQoyL+49xN/OECE4DkuCisxFDRCCKjrAYnEGzr4HYUZpO/9sX31lZJyCHj/oLoaQ8NwILKoQR+Z5tCP6tHmftDfrkgpwdriuVD5WInmVqE3kWSq2f3Y6QQjJ83mq5c7uTbetlwA7KZTNvbaqLt8qJil6KqDzqN7uFPondMNge2CBEWFYZ3qreJyycwtkBo5SJRK7/cr3TPfVLav6yjhjkXCu+htbCUjnJJh8umreL1et8EUwZPSgLFpTjOQUb3gEFe3k6u5mQmKve3zndMwcdUKuT1aNn0bQyuFle0S2jziEAUPdTsNkW1FbmRQZx34a3YtIqSCeqPd63l1G5mr5fciUjCsM+ahk+TKwiPqZZlyLEExvF7fYvq9WjjhuuGS27VXi0Vw83cTjubqz0orExQg9WZdK9djdcWaIMIaL/4n5hBSe/rrZe3wz7PV3o78nOMU2uiPb4gU6fag2gIjXiNDWUSNHcuAunzv9etjZ7feXMmviaibFKyq0n6/VOsCNPN0cmLSQ80sZbi7Vi1VzlXwECEn3Tzb0VorvtlEZzliFOv60+VESELVSHbya/HtZQ1K4Z3oOq1QpJ0VqjGpv0hl9f0E/1Jzkl0UcZdkqEa8KY9kZDVD0IpNcFfrK+1N3yKOVsz13hzv9NCq1oC7SSMUs+uJZa3Q9eJT6TnRHCKoqTXGe8iO/G6SCKev/27uFbp4+e0SsBsM3qFXEITcrq9ZwnItRGBoFybnEvpfKQ43dl0BUUJn+8kQCWnFdK6w0maJKdFafLdCBOsj7iwfCt0e7pRn7kb5pb5OK/T2hVDowE2UyJfVGgempEjY2wcle+I3w0sTpI2Adm5GpbORNXFj8AqOQHIn7XgUAr20mrHjVhBCPSnV45VFe6GLUQulkE2c6ewufba2rUQF1cOCVosNHOgyIVeCcn5gMHb0rJsFbQsdemeFJSMhg3Fgo547vbGRjqK1MdSrZcN4erFCmmbS0tSOR1JCIpcVQHKxyNnTVQgKxROs/DVTR1r2uhhCZV6phXIXtF+9LEFQzddGKXxQJmyChBx0/n5ydw94AfVikHZDp0OiZqyRYdfSwh5SzCU/APg1gjtJixDHcWil5JDq61jojg17QzOO5w4RId3xRSjg/aksXRMWRkPzAQb+JD1EnOJylxEhP1dQNPg+O7Pk0/+k71RRQt6ezh2qqayNDx5tKnOzTvX5YAifJiri93cyJL1E3OayZ4sIe+H5zd3T8l38BKHyT2r+X8tVn95QBZtnifHBbPCWktJyB8nyd+uueV4i4fiy/JAfDK9SHyV7b7Nz52tWi2WFCpaiEzVNxCE5mvs0GWHc7393mmPqBSccN6Xhph28SMpd05Eysn+9Y8hpITRh703F0GZVWEva7GKSiJ7tCFSP6fUInvEDMhWgcnX0Ln/1vQTBHKqq2gFHMwa6c4dSsQ++opC34agn9cSto2nPbkeCtK+GDVe1BIMIxp+zqRS4oaujz5lMJpB5iDyglxaKEVsH+L4Pf/U7/Zd+qi41fTCCkW57C3LVWCWRtdIERNn6eJoqQsypzJmJ/m8mkKcIHH1/DBEVOw21XS51nHp5apTLxulx14suJhh0hZUY1ipvmgsYOswy0z24JPb9enVnrz3zOVjGV5l8HiSYD/QfIEqa6Pf3jiE4lqWqjqNpWq3sHnZ1ad7CTfRLenkTHKDQ+l/3rt6i2sEK22ryG8/m77qIP1AZBgKflYcYQjVx73nWAIO3LCtrWQaU24IbvH3h+MpbSlqpFb/zrljVQYynmfDs3RRl5SiTD2QCgfzRw4z4m+giUrOM02onGAxWDwpZOnB2Nn9Wa+kCfsKw0Ijuh+4QYvZVPX3CtnuVORJYuQEJBpiSyvhBum/yzG+NF0mHgHudhZ9SV8qtGdK76NKZIzj6NenFD8Ph/WrvAnzcjBD778AIAyDB/Gf0QAxnIcndrKMZ55Mj1Fw+Jpeu/iZQX6D6XH+RkOG2RiHatQgd+y6FQ+WOZw8EiWXUHwgwcHSUv354dowhihY1ITHjT6XI7bi2BJyKjSLFGX6CWjilequV7dSIu+qUY+kmu6WyeE3lB0K8xsq/+noY0iFmSwhPtxTxSXERgfugCeUvSH81VRvX9va79dYeqEO2ezHZSaUnpE8b9FZ+yGeAYj5zBWTXNVMDOVs3SzcRWHoviybyP4YFOogXWtUSiZFrI9x+kkuCk866pecf4xDnoxVKaNdLMoYsZxO0mhP+Yor4BqJgIJN510eihMU19abgshCn6eCnJNFCFceLNGxrjnNQna+E7oWzA7qAG7vdTqe7Wx/Eh/qhQK3gI9211wRneNuSKRt8DDiYQCZ/s96ZL4kxFHJx5sb1s2ppkGzHUr1OeVV3oxYb9Mm8oUMcvHquoGnVN390jjsdIetmmedJBH1EMxnqQ4+w/LUFPgRDtgkY6735LR5xCmqILkErRv6+VerdB63UaSGwJlquSMhvDcqXrko0tcsmEVHrlRekdXDhhIV5RvAayevdCxYl1CvSZ3iKhUKCPfBCQJVyXt2ylmVGaEkE2W6tjUHpaSWEIW/pFDq7oKfRXEjQsj0Q7aCxZ7uqs+8h5WjA79MVHfdfK0O4fL0w96BEqNK+KK5AUAg5aiE3+1RMtBIqF1O/1S8dMMPiyFVD3dtI7rRR/2ZQTlAfs156g4+9tGYYOrme/0Rd2gY1K5koHbf9YSeCAgyrDSlqSHX3tJAhkOKkIJSQ/dsgj4FAf9OX12uDjB7G5sW+M8VHCwdxqnxPXaFl04VEOpFIJ8vC8Vs6CjC9VyaLCMyPECdUg/8btdgkoaDDXVcBlodmwMd8f2NmOcSLKlgfBDTiaO5h0PfSX+dXc92gV48y2AtSEXA0qYmWk1ptpMBQKYnKUYCmaYHMtUJ7eT+EoIJa3ULOTSbdROXypIHtva8TdAXPHhQ6Sh8j+faT6RLSjUm+4LjdkTPBptz/wNIY8DEi6E+88mMYKgjb8d7JSa8dpRJpFr9mhFrhxGbaDSp2lH93hW+nWxI6n2p+W8+j45k1qU9rJbDBmz5YK+7l1B/CEMqJUdVmwo/+y69EQo1Uzug9oY8RgMMAi7q5wiBFiAV47BcVdL4XDhcS+zsl+HN5MdhmFinBT3mWiN5g2UR6NydYP4bhLKJp8pXyd5/5RVBOdP2JZl1DjhDqpxiKOP47ncrzsR+1R9fFpnn1iVYS1MeICrKrSY1Ya9uE+goaubsZantxtm0lygptrgwoQly7xrI4UVbKlT2lDoKezJQwHwPvgVoJgQQbT1RwbhthWM+R0F0M000QED2JhjSqo0OKlCOSRxU6zU3xrSdG9Bv6Djj1CsjieE51tA3JMJrQFkdDYljGOTgWcILXzN9nAu9uAoMuEuWoQJE3CIuDL1MYd53Z1LT+mb4jn6c+RgIfI1BF0dRNMLSNOxmmPaqgWP+QZ3VP4IOuXN2M+iyBd0fglEVxUR6G5T4LgvnAv33wan53WGRvhKGJOrW7GMZsmppRH8pWe22KsqlcsV9ZopkBXRUX5SnyNbsPzMdA4vYyOWgUb4rhbuyOeJiNgN/H1/lBUvKuD1oJ2RpQ/swOBDIDjrfXLEOtlAEVDVwjcLkXO1ZouIOzGS1F9h3T6U4ximTwF0AHuBxNT9fTQE5FRGPdtT7YCGT/LNI/Cn1Pnt4TdnJnsie5GYYmCmYXMiw2EWIqmaeF3cz+GML9YWue7bCAMxlVDfBK2xVUiT/3B8eCm2ZIxxkW6mgVy/jdQFY3fXG27sGQr3ygjesMSzqP+nAuW7uMrz6xwJn5oAwtdOMMwbQOtFuNNk3LtZCJM9TjB8BpQprWGG/o0BkDyFNpVk05stJIYdvkMr7+NKyV5FFk3DhDxIacbzHMRel6mUO8kiCR9V99Ge8QRP9jI0kxRdyn7ZcMU9ZPTFdZP4Z62auJzLeBoR+7xTARBzGJlCGYkwwFV6oQGXdYoqXnkWfAEWTa/8A2OxmrD32ax2QG7YoJk21giLzw/D5ZpQEmBQyp+okmFM3lg8h4dVGXuIVIFCMTygyQI/OqA6MMMLPVEd4uhoo9P1QhlFrU/evvrkRZMv2TkiYcTAYMo2EiaNlcN4oUCVwQ09WB06FRMPMvhrg5ufo2MDRRc+6RNC3J5mJMHZJSFK3SNkd5hqEhMI4X9IFQxjEwqD1YEgClxMW4itoKhgi15nZnrM5gb0/GJmoXrdAihoLmZBPBBp06lkWdlUoZ2q6gT96d/d+WMVTofs00IOce1kZ6t+KwXcHbDGk32fozTgOOopg6xI4A+BjqRL33pe1iCFKYm40pttBgLdHaSH8XMKSIjYZJRARyvIEEztQjJbKzdQyjMwN6VlVnDM3dyriJcx9DmrDpGEumfRwjwpYxlLBkz2hptotY5kK/JsJYliHNvqHubxDVINsmQwmbz8bTP3SbOhtRKENTTwljKvfLkO2wxdNAyNg2hgo2o4VphlaQbUsoemqiu/cyRHH4sVeg8xlbJ0Ng2BgyNMq0oaKd+uy5w9UYtp+/DObY97psI8Ohp9FSr1nFX2hQM1yR4W5YLQ+0eusYUp8iWLQzbx33NRXULNmk8XBVhjTikK1kSNFl6mm9QP8UqCF29G+Q4TimbiXD+h6dN4EwQQduBC3tr26HW84QXdKOX/YLUuolOoZAd/p+LoZmvUK1tEpzVNUhiTb88HMxpDPhdCLNh3o+55BsF6qKn4shhDP6KG0xDp61q9IB2Z9NSzFq0DlhNhBGLVHtQm17P0Pt8TA00Tl7QiIRlZBdIsR5bivA0PqZGOqHdG10bvEZMBSKHvo5GYJ2InuHCMTqsO9JHK8u9tgZgtElLE3T1CA2/eeCpllFDDLMaiMkX4037qMFlQyPWntTDA+t4VGq48ODIgqOrkFIOfnDeU0gKTiYDYXIwYmpoGDt9DSU8hX8wgqNkPXG59qnjjE6HGuMD9eztfHZZDQ1JKFfng6PGbXaix/MagYmwuzpIawoJvtJp5o7gY/HT6IqU0f1cftekabO1sfnStifHN3sl0PRKRs2S0GHgkzTpNMVdPJguDuvKMpk1dJo015Sxo9n0W8RGh+e2JsoysODtInz42lxcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHD8nPh/yRPxqOyyuzQAAAAASUVORK5CYII=">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link th:href="@{/user/lib/animate/animate.min.css}" rel="stylesheet">
+    <link th:href="@{/user/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link th:href="@{/user/css/bootstrap.min.css}" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link th:href="@{/user/css/style.css}" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Header: Teal to Indigo Gradient (Modern & Trustworthy) */
+            --header-primary: #14b8a6;
+            --header-secondary: #4f46e5;
+            --header-bg: linear-gradient(135deg, #14b8a6, #4f46e5);
+            /* Body: Light Cyan (Clean & Approachable) */
+            --body-bg: #e0f2fe;
+            --body-accent: #bae6fd;
+            /* Footer: Deep Charcoal (Professional & Grounded) */
+            --footer-bg: #111827;
+            --footer-text: #d1d5db;
+            /* Accent: Vibrant Teal for Buttons/Icons */
+            --accent-primary: #0ea5e9;
+            --accent-rgb: 14, 165, 233;
+            /* Text: Dark Slate for High Contrast */
+            --text-dark: #1f2937;
+            --border-light: #7dd3fc;
+        }
+
+        body {
+            background-color: var(--body-bg);
+            overflow-x: hidden;
+            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Roboto Slab', serif;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .container-xxl {
+            width: 100%;
+            max-width: 100%;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .hero-header .container {
+            max-width: 100%;
+        }
+
+        section {
+            padding-left: 15px;
+            padding-right: 15px;
+            background-color: var(--body-bg);
+        }
+
+        .navbar {
+            padding-left: 15px;
+            padding-right: 15px;
+            background: var(--header-bg) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Theme Overrides */
+        .text-primary {
+            color: var(--accent-primary) !important;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #0284c7;
+            border-color: #0284c7;
+            transform: translateY(-2px);
+        }
+
+        .navbar-brand .text-primary {
+            color: var(--accent-primary) !important;
+        }
+
+        .hero-header {
+            background: var(--header-bg);
+        }
+
+        .section-title.text-primary {
+            color: var(--accent-primary) !important;
+        }
+
+        .border-primary {
+            border-color: var(--accent-primary) !important;
+        }
+
+        .footer .text-primary {
+            color: var(--accent-primary) !important;
+        }
+
+        .footer {
+            background-color: var(--footer-bg) !important;
+            color: var(--footer-text) !important;
+        }
+
+        .footer a {
+            color: var(--footer-text);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            color: var(--accent-primary);
+        }
+
+        .copyright a {
+            color: var(--accent-primary);
+        }
+
+        /* Enhanced Spinner */
+        #spinner {
+            background: linear-gradient(135deg, #14b8a6, #4f46e5);
+            z-index: 9999;
+        }
+
+        .spinner-border {
+            width: 5rem;
+            height: 5rem;
+            border-width: 0.5em;
+            border-color: rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            animation: spinner-border 0.7s linear infinite;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.7), inset 0 0 20px rgba(255, 255, 255, 0.2);
+            position: relative;
+            border-radius: 50%;
+        }
+
+        .spinner-border::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2.5rem;
+            height: 2.5rem;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%230ea5e9"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>') no-repeat center;
+            background-size: contain;
+            opacity: 0.95;
+            animation: icon-pulse 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes spinner-border {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes icon-pulse {
+            from { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+        }
+
+        /* Body Enhancements for Visibility */
+        .container-xxl.py-5 {
+            background: linear-gradient(to bottom, #fff 0%, var(--body-bg) 100%);
+        }
+
+        .about-section {
+            background: linear-gradient(to bottom, var(--body-accent), var(--body-bg));
+            padding: 5rem 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-xxl bg-white p-0">
+        <!-- Spinner Start -->
+        <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+        <!-- Spinner End -->
+
+        <!-- Navbar & Hero Start -->
+        <div class="container-xxl position-relative p-0">
+            <nav class="navbar navbar-expand-lg navbar-dark px-4 px-lg-5 py-3 py-lg-0">
+                <a th:href="@{/}" class="navbar-brand p-0">
+                    <h1 class="text-light m-0"><i class="fa fa-chart-line" aria-hidden="true"></i> ProfitVision</h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="fa fa-bars"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarCollapse">
+                    <div class="navbar-nav ms-auto py-0 pe-4">
+                        <a th:href="@{/index}" class="nav-item nav-link">Home</a>
+                        <a th:href="@{/user/login}" class="nav-item nav-link">User</a>
+                        <a th:href="@{/admin/login}" class="nav-item nav-link">Admin</a>
+                        <a th:href="@{/about}" class="nav-item nav-link active">About</a>
+                        <a th:href="@{/contact}" class="nav-item nav-link">Contact</a>
+                    </div>
+                    <a th:href="@{/user/register}" class="btn btn-primary py-2 px-4">Register</a>
+                </div>
+            </nav>
+
+            <div class="container-xxl py-5 hero-header mb-5 bg-primary">
+                <div class="container text-center my-5 pt-5 pb-4">
+                    <h1 class="display-3 text-dark mb-3 animated slideInDown">About Us</h1>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb justify-content-center text-uppercase">
+                            <li class="breadcrumb-item"><a th:href="@{/}" class="text-secondary"><b>Home</b></a></li>
+                            <li class="breadcrumb-item text-dark active" aria-current="page"><b>About</b></li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <!-- Navbar & Hero End -->
+
+        <!-- About Start -->
+        <div class="container-xxl py-5">
+            <div class="container">
+                <div class="row g-5 align-items-center">
+                    <div class="col-lg-6">
+                        <div class="row g-3">
+                            <div class="col-6 text-start">
+                                <img class="img-fluid rounded w-100 wow zoomIn" data-wow-delay="0.1s" src="https://media.istockphoto.com/id/1434116614/photo/teamwork-diversity-and-sales-manager-planning-branding-ideas-with-a-creative-designer-on-a.jpg?s=612x612&w=0&k=20&c=0qDHz0EDKEgxqcRP7V-YWaGv9nrjKDXG5lz8svrlbcQ=" alt="Finance Team 1">
+                            </div>
+                            <div class="col-6 text-start">
+                                <img class="img-fluid rounded w-75 wow zoomIn" data-wow-delay="0.3s" src="https://static.vecteezy.com/system/resources/previews/026/973/750/large_2x/business-team-collaboration-discussing-working-analyzing-with-financial-data-and-marketing-growth-report-graph-in-team-presentation-and-digital-tablet-laptop-in-office-photo.jpg" style="margin-top: 25%;" alt="Finance Team 2">
+                            </div>
+                            <div class="col-6 text-end">
+                                <img class="img-fluid rounded w-75 wow zoomIn" data-wow-delay="0.5s" src="https://media.istockphoto.com/id/1450395949/photo/finance-profit-and-business-people-meeting-with-teamwork-collaboration-and-analysis-of-chart.jpg?s=612x612&w=0&k=20&c=rMHLb55L6R-XFZoqawNFpqZfqS7rBEYVhvvl6BvSg9U=" alt="Finance Team 3">
+                            </div>
+                            <div class="col-6 text-end">
+                                <img class="img-fluid rounded w-100 wow zoomIn" data-wow-delay="0.7s" src="https://photos.peopleimages.com/picture/202211/2539121-business-people-laptop-and-team-in-meeting-diversity-with-communication-and-technology-for-planning-and-strategy-at-finance-company.-business-online-data-and-collaboration-for-financial-project-fit_400_400.jpg" alt="Finance Team 4">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5 class="section-title ff-secondary text-start text-primary fw-normal mb-4">About Us</h5>
+                        <h1 class="mb-4"><i class="fa fa-chart-line" aria-hidden="true"></i> ProfitVision</h1>
+                        <p class="mb-4" style="text-align:justify;">The ProfitVision Framework is an adaptive, AI-powered financial security system designed to provide real-time anomaly detection and automated fraud response. By integrating deep learning and reinforcement learning, it continuously monitors transaction activity to identify both known and emerging financial threats with high accuracy. Its self-learning capabilities allow it to adapt over time, improving detection while minimizing false positives. Upon detecting anomalies, FinAegis can autonomously respond to mitigate risks, ensuring rapid containment of potential financial fraud. This makes it a powerful solution for securing banking networks, investment platforms, and sensitive financial data environments.</p>
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center border-start border-5 border-primary px-3">
+                                    <h1 class="flex-shrink-0 display-5 text-primary mb-0" data-toggle="counter-up">2</h1>
+                                    <div class="ps-4">
+                                        <h6 class="text-uppercase mb-0">Algorithms</h6>
+                                        <p class="mb-0">Used</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center border-start border-5 border-primary px-3">
+                                    <h1 class="flex-shrink-0 display-5 text-primary mb-0" data-toggle="counter-up">100</h1>
+                                    <div class="ps-4">
+                                        <p class="mb-0">No of</p>
+                                        <h6 class="text-uppercase mb-0">Clients</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <a th:href="@{/about}" class="btn btn-primary py-3 px-5 mt-2">Read More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- About End -->
+
+        <!-- Footer Start -->
+        <div class="container-fluid bg-dark text-light footer pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
+            <div class="container py-5">
+                <div class="row g-5">
+                    <div class="col-lg-4 col-md-6">
+                        <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">Company</h4>
+                        <a class="btn btn-link" th:href="@{/index}">Home</a>
+                        <a class="btn btn-link" th:href="@{/admin/login}">Admin</a>
+                        <a class="btn btn-link" th:href="@{/user/login}">User</a>
+                        <a class="btn btn-link" th:href="@{/about}">About Us</a>
+                        <a class="btn btn-link" th:href="@{/contact}">Contact Us</a>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">Contact</h4>
+                        <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>LB Nagar , Hyderabad</p>
+                        <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+91 8500221170</p>
+                        <p class="mb-2"><i class="fa fa-envelope me-3"></i>@rgtech</p>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">Opening</h4>
+                        <h5 class="text-light fw-normal">Monday - Saturday</h5>
+                        <p>09AM - 09PM</p>
+                        <div class="d-flex pt-2">
+                            <a class="btn btn-outline-light btn-social" href="#"><i class="fab fa-twitter"></i></a>
+                            <a class="btn btn-outline-light btn-social" href="#"><i class="fab fa-facebook-f"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container">
+                <div class="copyright">
+                    <div class="row">
+                        <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                            &copy; All Right Reserved. <br>
+                            Designed By <a class="border-bottom" href="https://www.rgtech.org.in" target="_blank">rgtech.in</a><br><br>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer End -->
+
+        <!-- Back to Top -->
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/user/lib/wow/wow.min.js}"></script>
+    <script th:src="@{/user/lib/easing/easing.min.js}"></script>
+    <script th:src="@{/user/lib/waypoints/waypoints.min.js}"></script>
+    <script th:src="@{/user/lib/counterup/counterup.min.js}"></script>
+    <script th:src="@{/user/lib/owlcarousel/owl.carousel.min.js}"></script>
+    <script th:src="@{/user/lib/tempusdominus/js/moment.min.js}"></script>
+    <script th:src="@{/user/lib/tempusdominus/js/moment-timezone.min.js}"></script>
+    <script th:src="@{/user/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js}"></script>
+
+    <!-- Template Javascript -->
+    <script th:src="@{/user/js/main.js}"></script>
+</body>
+
+</html>

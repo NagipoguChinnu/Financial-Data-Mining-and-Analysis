@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Financial Security - View Financial Data</title>
+
+    <!-- theme meta -->
+    <meta name="theme-name" content="fin-aegis"/>
+
+    <!-- GOOGLE FONTS -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Slab:wght@500;600;700&display=swap" rel="stylesheet"/>
+
+    <!-- STATIC CSS -->
+    <link th:href="@{/admin/plugins/material/css/materialdesignicons.min.css}" rel="stylesheet"/>
+    <link th:href="@{/admin/plugins/simplebar/simplebar.css}" rel="stylesheet"/>
+    <link th:href="@{/admin/plugins/nprogress/nprogress.css}" rel="stylesheet"/>
+    <link th:href="@{/admin/plugins/DataTables/DataTables-1.10.18/css/jquery.dataTables.min.css}" rel="stylesheet"/>
+    <link th:href="@{/admin/plugins/jvectormap/jquery-jvectormap-2.0.3.css}" rel="stylesheet"/>
+    <link th:href="@{/admin/plugins/daterangepicker/daterangepicker.css}" rel="stylesheet"/>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet"/>
+    <link th:href="@{/admin/plugins/toaster/toastr.min.css}" rel="stylesheet"/>
+
+    <!-- FIN AEGIS CSS -->
+    <link id="main-css-href" th:href="@{/admin/css/style.css}" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.2.96/css/materialdesignicons.min.css" rel="stylesheet">
+
+    <!-- FAVICON -->
+    <link href="https://png.pngtree.com/png-vector/20230316/ourmid/pngtree-admin-and-customer-service-job-vacancies-vector-png-image_6650726.png" rel="shortcut icon"/>
+
+    <style>
+        :root {
+            --header-primary: #14b8a6;
+            --header-secondary: #4f46e5;
+            --header-bg: linear-gradient(135deg, #14b8a6, #4f46e5);
+            --body-bg: #e0f2fe;
+            --body-accent: #bae6fd;
+            --footer-bg: #111827;
+            --footer-text: #d1d5db;
+            --accent-primary: #0ea5e9;
+            --accent-rgb: 14, 165, 233;
+            --text-dark: #1f2937;
+            --border-light: #7dd3fc;
+            --sidebar-bg: #1e3a8a;
+            --sidebar-text: #e0f2fe;
+        }
+
+        body { background-color: var(--body-bg); color: var(--text-dark); font-family: 'Inter', sans-serif; font-size:16px; line-height:1.6; }
+        h1,h2,h3,h4,h5,h6 { font-family: 'Roboto Slab', serif; font-weight:600; color: var(--text-dark); }
+
+        .sidebar-dark { background-color: var(--sidebar-bg); box-shadow:2px 0 8px rgba(0,0,0,0.2);}
+        .sidebar-inner .nav-text { color: var(--sidebar-text); font-weight:500;}
+        .sidebar-inner .sidenav-item-link:hover { background-color: rgba(14,165,233,0.2); color: var(--accent-primary);}
+        .app-brand .brand-name { font-family:'Roboto Slab', serif; font-size:1.8rem; color: var(--sidebar-text);}
+
+        .navbar { background: var(--header-bg) !important; box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+        .page-title { font-family:'Roboto Slab', serif; color:#fff; font-size:1.4rem;}
+
+        .table { background-color:#fff; border:1px solid var(--border-light); border-radius:8px; box-shadow:0 4px 12px rgba(14,165,233,0.15);}
+        .table thead th { background-color: var(--body-accent); color: var(--text-dark); font-weight:600; border-bottom:2px solid var(--border-light); text-align:center;}
+        .table tbody td { color: var(--text-dark); font-size:0.95rem; vertical-align:middle; text-align:center;}
+
+        .btn-danger { background-color:#ef4444; border-color:#ef4444; border-radius:6px; transition: all 0.3s;}
+        .btn-danger:hover { background-color:#dc2626; border-color:#dc2626; transform:translateY(-2px);}
+        .btn-info { background-color: var(--accent-primary); border-color: var(--accent-primary); border-radius:6px; transition:all 0.3s;}
+        .btn-info:hover { background-color:#0284c7; border-color:#0284c7; transform:translateY(-2px);}
+
+        .footer { background-color: var(--footer-bg); color: var(--footer-text);}
+        .footer a { color: var(--accent-primary);}
+
+        .navbar-right .user-image { border:2px solid var(--accent-primary);}
+        .dropdown-menu { border:1px solid var(--border-light); box-shadow:0 4px 12px rgba(14,165,233,0.15);}
+        .dropdown-link-item { color: var(--text-dark);}
+        .dropdown-link-item:hover { background-color: var(--body-accent); color: var(--accent-primary);}
+
+        h6.btn-danger { font-family:'Roboto Slab', serif; font-size:1rem; font-weight:600;}
+        .content-wrapper { max-width: 1050px; margin: 2rem auto; padding: 0 1rem; }
+
+        /* Spinner */
+        #spinner { background: var(--header-bg); position: fixed; top:0; left:0; width:100%; height:100%; z-index:9999; display:flex; align-items:center; justify-content:center;}
+        .spinner-border { width:5rem; height:5rem; border:0.5em solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation: spinner-border 0.7s linear infinite; position:relative;}
+        .spinner-border::after { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:2.5rem; height:2.5rem; background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%230ea5e9"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>') no-repeat center; background-size:contain; opacity:0.95; animation: icon-pulse 1.2s ease-in-out infinite alternate;}
+        @keyframes spinner-border { to{ transform: rotate(360deg); } }
+        @keyframes icon-pulse { from{opacity:0.95; transform:translate(-50%,-50%) scale(1);} to{opacity:1; transform:translate(-50%,-50%) scale(1.15);} }
+    </style>
+
+    <script th:src="@{/admin/plugins/nprogress/nprogress.js}"></script>
+</head>
+
+<body class="navbar-fixed sidebar-fixed">
+<div id="spinner"><div class="spinner-border" role="status"></div></div>
+
+<script>
+    NProgress.configure({showSpinner: false}); NProgress.start();
+    window.addEventListener('load', function(){
+        NProgress.done();
+        document.getElementById('spinner').style.display='none';
+    });
+</script>
+
+<div class="wrapper">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="left-sidebar sidebar-dark">
+        <div id="sidebar" class="sidebar sidebar-with-footer">
+            <div class="app-brand">
+                <a th:href="@{/admin/dashboard}">
+                    <img src="https://png.pngtree.com/png-vector/20230316/ourmid/pngtree-admin-and-customer-service-job-vacancies-vector-png-image_6650726.png" alt="FinAegis">
+                    <span class="brand-name"><strong style="font-size: 30px;">Admin</strong></span>
+                </a>
+            </div>
+            <div class="sidebar-left" data-simplebar style="height:100%;">
+                <ul class="nav sidebar-inner" id="sidebar-menu">
+                    <li>
+                        <a class="sidenav-item-link" th:href="@{/admin/dashboard}">
+                            <i class="mdi mdi-briefcase-account-outline"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <!-- User Management -->
+                    <li class="has-sub">
+                        <a class="sidenav-item-link" href="javascript:void(0)" data-toggle="collapse" data-target="#email">
+                            <i class="mdi mdi-account-group"></i>
+                            <span class="nav-text">User Management</span> <b class="caret"></b>
+                        </a>
+                        <ul class="collapse" id="email" data-parent="#sidebar-menu">
+                            <div class="sub-menu">
+                                <li><a class="sidenav-item-link" th:href="@{/admin/users/pending}"><span class="nav-text">Pending Accounts</span></a></li>
+                                <li><a class="sidenav-item-link" th:href="@{/admin/users/manage}"><span class="nav-text">Manage Accounts</span></a></li>
+                            </div>
+                        </ul>
+                    </li>
+
+                    <!-- Dataset -->
+                    <li class="has-sub active">
+                        <a class="sidenav-item-link" href="javascript:void(0)" data-toggle="collapse" data-target="#ui-elements" aria-expanded="true">
+                            <i class="mdi mdi-database"></i>
+                            <span class="nav-text">Financial Data</span> <b class="caret"></b>
+                        </a>
+                        <ul class="collapse show" id="ui-elements" data-parent="#sidebar-menu">
+                            <div class="sub-menu">
+                                <li><a class="sidenav-item-link" th:href="@{/admin/dataset/upload}"><span class="nav-text">Upload Data</span></a></li>
+                                <li class="active"><a class="sidenav-item-link" th:href="@{/admin/dataset/view}"><span class="nav-text">View Data</span></a></li>
+                            </div>
+                        </ul>
+                    </li>
+
+                    <!-- Algorithms -->
+                    <li class="has-sub">
+                        <a class="sidenav-item-link" href="javascript:void(0)" data-toggle="collapse" data-target="#users">
+                            <i class="mdi mdi-calculator"></i>
+                            <span class="nav-text">Algorithm</span> <b class="caret"></b>
+                        </a>
+                        <ul class="collapse" id="users" data-parent="#sidebar-menu">
+                            <div class="sub-menu">
+                                <li><a class="sidenav-item-link" th:href="@{/admin/financial}"><span class="nav-text">Linear</span></a></li>
+                            </div>
+                        </ul>
+                    </li>
+
+                    <!-- Financial Analysis -->
+                    <li class="has-sub">
+                        <a class="sidenav-item-link" href="javascript:void(0)" data-toggle="collapse" data-target="#authentication">
+                            <i class="mdi mdi-shield-alert"></i>
+                            <span class="nav-text">Financial Analysis</span> <b class="caret"></b>
+                        </a>
+                        <ul class="collapse" id="authentication" data-parent="#sidebar-menu">
+                            <div class="sub-menu">
+                                <li><a class="sidenav-item-link" th:href="@{/admin/attacks-analysis}"><span class="nav-text">Graph</span></a></li>
+                            </div>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </aside>
+
+    <!-- PAGE WRAPPER -->
+    <div class="page-wrapper">
+        <!-- Header -->
+        <header class="main-header" id="header">
+            <nav class="navbar navbar-expand-lg navbar-light" id="navbar">
+                <button id="sidebar-toggler" class="sidebar-toggle"><span class="sr-only">Toggle navigation</span></button>
+                <span class="page-title">View Financial Data</span>
+                <div class="navbar-right">
+                    <ul class="nav navbar-nav">
+                        <li class="dropdown user-menu">
+                            <button class="dropdown-toggle nav-link" data-toggle="dropdown">
+                                <img src="https://png.pngtree.com/png-vector/20230316/ourmid/pngtree-admin-and-customer-service-job-vacancies-vector-png-image_6650726.png" class="user-image rounded-circle"/>
+                                <span class="d-none d-lg-inline-block">Admin</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
+                                <li class="dropdown-footer">
+                                    <a class="dropdown-link-item" th:href="@{/admin/login}">
+                                        <i class="mdi mdi-logout"></i> Log Out
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </header>
+
+        <!-- CONTENT WRAPPER -->
+        <h6 class="btn btn-danger btn-xs pull-right">View Financial Dataset</h6>
+        <div class="content-wrapper m-5 overflow-auto pe-3">
+			<div th:if="${dataTable != null}">
+			    <!-- Header: Dataset Name (left) + Back Button (right) -->
+			    <div class="d-flex justify-content-between align-items-center mb-3">
+			        <h5 th:text="${datasetName}">Dataset Name</h5>
+			        <a th:href="@{/admin/dataset/view}" class="btn btn-info btn-sm">
+			            <i class="mdi mdi-arrow-left"></i> Back
+			        </a>
+			    </div>
+
+			    <!-- Table with full data -->
+			    <div style="overflow-x:auto; max-height:600px;">
+			        <table class="table table-bordered table-striped text-center">
+			            <thead>
+			                <tr>
+			                    <th th:each="colName : ${#lists.isEmpty(dataTable) ? {} : dataTable[0].keySet()}" th:text="${colName}"></th>
+			                </tr>
+			            </thead>
+			            <tbody>
+			                <tr th:each="row : ${dataTable}">
+			                    <td th:each="col : ${row.values()}" th:text="${col}"></td>
+			                </tr>
+			            </tbody>
+			        </table>
+			    </div>
+			</div>
+            <div th:if="${dataTable == null || #lists.isEmpty(dataTable)}">
+                <p>No data available for this dataset.</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer mt-auto">
+            <div class="copyright bg-white text-center">
+                <p>&copy; <span th:text="${#dates.format(#dates.createNow(),'yyyy')}"></span> Copyright by
+                    <a class="text-primary" href="https://www.rgtech.org.in" target="_blank">rgtech</a>.
+                </p>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script th:src="@{/admin/plugins/jquery/jquery.min.js}"></script>
+<script th:src="@{/admin/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/admin/plugins/simplebar/simplebar.min.js}"></script>
+<script src="https://unpkg.com/hotkeys-js/dist/hotkeys.min.js"></script>
+<script th:src="@{/admin/plugins/apexcharts/apexcharts.js}"></script>
+<script th:src="@{/admin/plugins/DataTables/DataTables-1.10.18/js/jquery.dataTables.min.js}"></script>
+<script th:src="@{/admin/plugins/jvectormap/jquery-jvectormap-2.0.3.min.js}"></script>
+<script th:src="@{/admin/plugins/jvectormap/jquery-jvectormap-world-mill.js}"></script>
+<script th:src="@{/admin/plugins/jvectormap/jquery-jvectormap-us-aea.js}"></script>
+<script th:src="@{/admin/plugins/daterangepicker/moment.min.js}"></script>
+<script th:src="@{/admin/plugins/daterangepicker/daterangepicker.js}"></script>
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<script th:src="@{/admin/plugins/toaster/toastr.min.js}"></script>
+<script th:src="@{/admin/js/mono.js}"></script>
+<script th:src="@{/admin/js/chart.js}"></script>
+<script th:src="@{/admin/js/map.js}"></script>
+<script th:src="@{/admin/js/custom.js}"></script>
+</body>
+</html>

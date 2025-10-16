@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <title>ProfitVision - Profit Prediction</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="profit prediction, financial analytics, FinAegis">
+    <meta name="description" content="FinAegis: Predict profits with advanced AI-driven financial analytics.">
+
+    <!-- Favicon -->
+    <link th:href="@{/user/img/finance-icon.png}" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link th:href="@{/user/lib/animate/animate.min.css}" rel="stylesheet">
+    <link th:href="@{/user/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link th:href="@{/user/css/bootstrap.min.css}" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link th:href="@{/user/css/style.css}" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Header: Teal to Indigo Gradient (Modern & Trustworthy) */
+            --header-primary: #14b8a6;
+            --header-secondary: #4f46e5;
+            --header-bg: linear-gradient(135deg, #14b8a6, #4f46e5);
+            /* Body: Light Cyan (Clean & Approachable) */
+            --body-bg: #e0f2fe;
+            --body-accent: #bae6fd;
+            /* Footer: Deep Charcoal (Professional & Grounded) */
+            --footer-bg: #111827;
+            --footer-text: #d1d5db;
+            /* Accent: Vibrant Teal for Buttons/Icons */
+            --accent-primary: #0ea5e9;
+            --accent-rgb: 14, 165, 233;
+            /* Text: Dark Slate for High Contrast */
+            --text-dark: #1f2937;
+            --border-light: #7dd3fc;
+        }
+
+        body {
+            background-color: var(--body-bg);
+            overflow-x: hidden;
+            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Roboto Slab', serif;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .container-xxl {
+            width: 100%;
+            max-width: 100%;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .hero-header .container {
+            max-width: 100%;
+        }
+
+        .navbar {
+            padding: 15px;
+            background: var(--header-bg) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-primary {
+            color: var(--accent-primary) !important;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #0284c7;
+            border-color: #0284c7;
+            transform: translateY(-2px);
+        }
+
+        .navbar-brand h1 {
+            font-family: 'Roboto Slab', serif;
+            font-size: 1.8rem;
+            color: #fff !important;
+        }
+
+        .navbar-nav .nav-link {
+            color: #e2e8f0 !important;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .navbar-nav .nav-link.active {
+            color: var(--accent-primary) !important;
+        }
+
+        .hero-header {
+            background: var(--header-bg);
+            padding: 4rem 0;
+        }
+
+        .hero-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+            color: #fff;
+        }
+
+        .form-box {
+            background-color: #fff;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+            width: 100%;
+            max-width: 600px;
+            transition: all 0.3s ease;
+        }
+
+        .form-box:hover {
+            box-shadow: 0 12px 20px rgba(14, 165, 233, 0.25);
+            transform: translateY(-5px);
+        }
+
+        .form-control, .form-control select {
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            padding: 10px;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 8px rgba(14, 165, 233, 0.3);
+        }
+
+        .form-control select {
+            width: 100%;
+        }
+
+        label {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .card {
+            border: 2px solid var(--accent-primary);
+            border-radius: 15px;
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 12px 20px rgba(14, 165, 233, 0.25);
+            transform: translateY(-5px);
+        }
+
+        .card h4 {
+            border-bottom: 3px solid var(--accent-primary);
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .card i {
+            color: var(--accent-primary);
+        }
+
+        .text-danger {
+            color: #e53e3e !important;
+            font-weight: 600;
+        }
+
+        .footer {
+            background-color: var(--footer-bg) !important;
+            color: var(--footer-text) !important;
+        }
+
+        .footer a {
+            color: var(--footer-text);
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .footer a:hover {
+            color: var(--accent-primary);
+        }
+
+        .footer .section-title {
+            color: var(--accent-primary) !important;
+        }
+
+        /* Enhanced Spinner */
+        #spinner {
+            background: var(--header-bg);
+            z-index: 9999;
+        }
+
+        .spinner-border {
+            width: 5rem;
+            height: 5rem;
+            border-width: 0.5em;
+            border-color: rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            animation: spinner-border 0.7s linear infinite;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.7), inset 0 0 20px rgba(255, 255, 255, 0.2);
+            position: relative;
+            border-radius: 50%;
+        }
+
+        .spinner-border::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2.5rem;
+            height: 2.5rem;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%230ea5e9"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>') no-repeat center;
+            background-size: contain;
+            opacity: 0.95;
+            animation: icon-pulse 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes spinner-border {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes icon-pulse {
+            from { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+        }
+
+        .container-xxl.py-4 {
+            background: linear-gradient(to bottom, #fff 0%, var(--body-bg) 100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-xxl p-0">
+
+        <!-- Spinner Start -->
+        <div id="spinner" class="show position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+        <!-- Spinner End -->
+
+        <!-- Navbar & Hero Start -->
+        <div class="container-xxl position-relative p-0">
+            <nav class="navbar navbar-expand-lg navbar-dark px-4 px-lg-5 py-3 py-lg-0">
+                <a href="#" class="navbar-brand p-0">
+                    <h1 class="text-light m-0"><i class="fas fa-chart-line" aria-hidden="true"></i> ProfitVision</h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="fas fa-bars"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarCollapse">
+                    <div class="navbar-nav ms-auto py-0 pe-4">
+                        <a th:href="@{/user_predict}" class="nav-item nav-link active">Dashboard</a>
+                        <a th:href="@{/user_profile}" class="nav-item nav-link">My Profile</a>
+                    </div>
+                    <a th:href="@{/logout}" class="btn btn-primary py-2 px-4">Logout</a>
+                </div>
+            </nav>
+
+            <div class="container-xxl py-4 hero-header mb-4">
+                <div class="container text-center my-5 pt-5 pb-4">
+                    <h1 class="mb-4">ProfitVision: AI-Powered Financial Profit Prediction</h1>
+                </div>
+            </div>
+        </div>
+        <!-- Navbar & Hero End -->
+
+		<div class="row justify-content-center my-5">
+		    <div class="col-12 d-flex justify-content-center">
+		        <!-- Form Column -->
+		        <div class="card shadow p-4 w-100" style="max-width: 1000px; border-radius: 15px; background-color: #f8f9fa;">
+		            <h1 class="text-center mb-4 text-primary">Profit Prediction</h1>
+		            
+		            <form method="POST" th:action="@{/user/predict}">
+		                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+		                <input type="hidden" name="datasetId" th:value="${datasetId}" />
+
+		                <div class="row g-4">
+		                    <!-- Left Column -->
+		                    <div class="col-md-6">
+		                        <div class="mb-3">
+		                            <label class="form-label">Units Sold</label>
+		                            <input type="number" step="any" name="Units_Sold" class="form-control" required>
+		                        </div>
+
+		                        <div class="mb-3">
+		                            <label class="form-label">Manufacturing Price</label>
+		                            <input type="number" step="any" name="Manufacturing_Price" class="form-control" required>
+		                        </div>
+
+		                        <div class="mb-3">
+		                            <label class="form-label">Sale Price</label>
+		                            <input type="number" step="any" name="Sale_Price" class="form-control" required>
+		                        </div>
+
+		                        <div class="mb-3">
+		                            <label class="form-label">Gross Sales</label>
+		                            <input type="number" step="any" name="Gross_Sales" class="form-control" required>
+		                        </div>
+
+								<div class="mb-3">
+								    <label class="form-label">Product</label>
+								    <select name="Product" class="form-select" required>
+								        <option value="">--Select Product--</option>
+								        <option value="Carretera">Carretera</option>
+								        <option value="Montana">Montana</option>
+								    </select>
+								</div>
+
+								<div class="mb-3">
+								    <label class="form-label">Discount Band</label>
+								    <select name="Discount_Band" class="form-select" required>
+								        <option value="">--Select Discount Band--</option>
+								        <option value="High">High</option>
+								        <option value="Medium">Medium</option>
+								        <option value="Low">Low</option>
+								        <option value="None">None</option>
+								    </select>
+								</div>
+		                    </div>
+
+		                    <!-- Right Column -->
+		                    <div class="col-md-6">
+		                        <div class="mb-3">
+		                            <label class="form-label">Discounts</label>
+		                            <input type="number" step="any" name="Discounts" class="form-control" required>
+		                        </div>
+
+		                        <div class="mb-3">
+		                            <label class="form-label">Sales</label>
+		                            <input type="number" step="any" name="Sales" class="form-control" required>
+		                        </div>
+
+		                        <div class="mb-3">
+		                            <label class="form-label">COGS</label>
+		                            <input type="number" step="any" name="COGS" class="form-control" required>
+		                        </div>
+
+		                        <div class="mb-3">
+		                            <label class="form-label">Segment</label>
+		                            <select name="Segment" class="form-select" required>
+		                                <option value="">--Select Segment--</option>
+		                                <option value="Government">Government</option>
+		                                <option value="Midmarket">Midmarket</option>
+		                                <option value="Channel Partners">Channel Partners</option>
+		                                <option value="Enterprise">Enterprise</option>
+		                            </select>
+		                        </div>
+
+		                        <div class="mb-3">
+		                            <label class="form-label">Country</label>
+		                            <select name="Country" class="form-select" required>
+		                                <option value="">--Select Country--</option>
+		                                <option value="Canada">Canada</option>
+		                                <option value="Germany">Germany</option>
+		                                <option value="France">France</option>
+		                                <option value="Mexico">Mexico</option>
+		                            </select>
+		                        </div>
+
+		                    </div>
+		                </div>
+
+		                <div class="text-center mt-4">
+		                    <button type="submit" class="btn btn-primary px-5 py-2" style="font-size: 1.1rem; border-radius: 8px;">Predict Profit</button>
+		                </div>
+		            </form>
+		        </div>
+		    </div>
+		</div>
+
+                <!-- Prediction Result Column -->
+                <div th:if="${prediction != null or error != null}" class="col-md-4 mt-5">
+                    <div class="card text-center p-4">
+                        <h4 class="mb-4 position-relative">
+                            Prediction Result 
+                            <i class="fas fa-angle-down" aria-hidden="true" style="margin-left: 8px;"></i>
+                        </h4>
+
+                        <h5 class="mb-3">Predicted Profit</h5>
+
+                        <p th:if="${prediction != null}" th:text="${prediction}" style="font-size: 1.8rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 15px; color: var(--accent-primary);">
+                        </p>
+
+                        <p th:if="${error != null}" th:text="${error}" class="text-danger"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function playAlertSound() {
+                var audio = new Audio("/alert.mp3");
+                audio.play().catch(function(error) {
+                    console.error("Audio play failed: ", error);
+                });
+                setTimeout(function() {
+                    audio.pause();
+                    audio.currentTime = 0;
+                }, 5000);
+            }
+        </script>
+
+        <script th:if="${prediction != null and prediction != 'BENIGN'}">
+            window.addEventListener('load', function() {
+                playAlertSound();
+            });
+        </script>
+
+        <!-- SweetAlert Messages -->
+        <th:block th:if="${messages != null}">
+            <th:block th:each="message : ${messages}">
+                <script th:if="${message.type != null}">
+                    /*<![CDATA[*/
+                    var msgType = /*[[${message.type}]]*/ 'info';
+                    var msgText = /*[[${message.text}]]*/ '';
+                    if(msgType === 'warning') swal("Warning!", msgText, "warning");
+                    else if(msgType === 'info') swal("Info :)", msgText, "info");
+                    else if(msgType === 'error') swal("Error :)", msgText, "error");
+                    else if(msgType === 'success') swal("Success :)", msgText, "success");
+                    /*]]>*/
+                </script>
+            </th:block>
+        </th:block>
+
+        <!-- SweetAlert Notification -->
+        <script th:inline="javascript" th:if="${swalMessage != null}">
+            /*<![CDATA[*/
+            window.addEventListener('load', function() {
+                var swalMessage = /*[[${swalMessage}]]*/ 'Default message';
+                var swalType = /*[[${swalType}]]*/ 'info';
+                Swal.fire({
+                    title: "Notification",
+                    text: swalMessage,
+                    icon: swalType,
+                    confirmButtonText: "OK"
+                });
+            });
+            /*]]>*/
+        </script>
+
+        <!-- Footer Start -->
+        <div class="container-fluid footer pt-5 mt-5 wow fadeIn w-100" data-wow-delay="0.1s">
+            <div class="container-fluid py-5">
+                <div class="row g-5">
+                    <div class="col-lg-4 col-md-6">
+                        <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">Company</h4>
+                        <a class="btn btn-link" th:href="@{/user_predict}">Dashboard</a>
+                        <a class="btn btn-link" th:href="@{/user_profile}">My Profile</a>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid border-top pt-3">
+                <div class="row">
+                    <div class="col-12 text-center">
+                        &copy; All Rights Reserved. Designed By <a class="border-bottom" href="https://FinAegis.in" target="_blank">FinAegis.in</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer End -->
+
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+    </div>
+
+    <!-- JS Libraries -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/user/lib/wow/wow.min.js}"></script>
+    <script th:src="@{/user/lib/easing/easing.min.js}"></script>
+    <script th:src="@{/user/lib/waypoints/waypoints.min.js}"></script>
+    <script th:src="@{/user/lib/counterup/counterup.min.js}"></script>
+    <script th:src="@{/user/lib/owlcarousel/owl.carousel.min.js}"></script>
+    <script th:src="@{/user/lib/tempusdominus/js/moment.min.js}"></script>
+    <script th:src="@{/user/lib/tempusdominus/js/moment-timezone.min.js}"></script>
+    <script th:src="@{/user/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script th:src="@{/user/js/main.js}"></script>
+</body>
+</html>

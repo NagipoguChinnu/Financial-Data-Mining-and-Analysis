@@ -1,0 +1,128 @@
+package com.financial.www.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import com.financial.www.service.DatasetFileService;
+
+@Controller
+public class DatasetFileController {
+
+	@Autowired
+	private DatasetFileService datasetFileService;
+	
+	@GetMapping("/datasets/view/{id}")
+	public String viewDataset(@PathVariable Long id, Model model) {
+	    List<Map<String, String>> dataPreview = datasetFileService.readCsvFull(id); // No limit now!
+	    model.addAttribute("dataTable", dataPreview);
+
+	    datasetFileService.getDatasetById(id)
+	            .ifPresent(d -> model.addAttribute("datasetName", d.getFileName()));
+
+	    return "admin/dataset";
+	}
+
+	
+	@GetMapping("/gaussian/algorithm/{id}")
+	public String runAlgorithm(@PathVariable Long id, Model model) {
+	    try {
+	        Map<String, Double> result = datasetFileService.runGaussianNaiveBayes(id);
+	        model.addAttribute("data", result);  // Put the result into the model
+	        System.out.println(result);
+	        return "admin/gaussian-result";  
+	    } catch (Exception e) {
+	        e.printStackTrace();
+
+	        // In case of error, send default values to the same page
+	        Map<String, Double> result = new HashMap<>();
+	        result.put("accuracy", 0.0);
+	        result.put("precision", 0.0);
+	        result.put("recall", 0.0);
+
+	        model.addAttribute("data", result);
+	        System.out.println(result); 
+	        return "admin/algorithm";
+	    }
+	}
+
+	@GetMapping("/decision/algorithm/{id}")
+	public String runDecisionTree(@PathVariable Long id, Model model) {
+	    try {
+	        Map<String, Double> result = datasetFileService.runDecisionTree(id);
+	        model.addAttribute("data", result);
+	        return "admin/decision-result";  // Create this Thymeleaf template
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        Map<String, Double> result = new HashMap<>();
+	        result.put("accuracy", 0.0);
+	        result.put("precision", 0.0);
+	        result.put("recall", 0.0);
+	        model.addAttribute("data", result);
+	        return "admin/decision-result";
+	    }
+	}
+
+	@GetMapping("/random/algorithm/{id}")
+	public String runRandomForest(@PathVariable Long id, Model model) {
+	    try {
+	        Map<String, Double> result = datasetFileService.runRandomForest(id);
+	        model.addAttribute("data", result);
+	        return "admin/random-result";  
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        Map<String, Double> result = new HashMap<>();
+	        result.put("accuracy", 0.0);
+	        result.put("precision", 0.0); 
+	        result.put("recall", 0.0);
+	        model.addAttribute("data", result);
+	        return "admin/random-result";
+	    }
+	}
+
+	@GetMapping("/ngrc/algorithm/{id}")
+	public String runNGRCRegression(@PathVariable Long id, Model model) {
+	    try {
+	        Map<String, Double> result = datasetFileService.runNGRCClassification(id);
+	        model.addAttribute("data",result);
+	        return "admin/ngrc-result";   
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        Map<String, Double> fallback = new HashMap<>();
+	        fallback.put("accuracy", 0.0);
+	        fallback.put("precision", 0.0);
+	        fallback.put("recall", 0.0);
+	        model.addAttribute("data", fallback);
+	        return "admin/ngrc-result";
+	    }
+	}
+	
+	@GetMapping("/svm/algorithm/{id}")
+	public String runSVMAlgorithm(@PathVariable Long id, Model model) {
+	    try {
+	        // Call the Weka-based SVM-RBF method
+	        Map<String, Double> result = datasetFileService.runSVMRBFClassification(id, 0.01, 1.0); // Example gamma=0.01, cost=1.0
+
+	        model.addAttribute("data", result);
+	        return "admin/svm-result";  // Thymeleaf page to display results
+	    } catch (Exception e) {
+	        e.printStackTrace();
+
+	        // Default values in case of failure
+	        Map<String, Double> result = new HashMap<>();
+	        result.put("accuracy", 0.0);
+	        result.put("precision", 0.0);
+	        result.put("recall", 0.0);
+
+	        model.addAttribute("data", result);
+	        return "admin/svm-result";
+	    }
+	}
+
+}

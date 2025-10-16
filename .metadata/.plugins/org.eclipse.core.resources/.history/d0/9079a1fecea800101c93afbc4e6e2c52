@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <title>Cyber Security</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+    
+    <!-- Favicon -->
+    <link th:href="@{/user/img/hacker.png}" rel="icon">
+    
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Nunito:wght@600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Libraries Stylesheet -->
+    <link th:href="@{/user/lib/animate/animate.min.css}" rel="stylesheet">
+    <link th:href="@{/user/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+    
+    <!-- Customized Bootstrap Stylesheet -->
+    <link th:href="@{/user/css/bootstrap.min.css}" rel="stylesheet">
+    
+    <!-- Template Stylesheet -->
+    <link th:href="@{/user/css/style.css}" rel="stylesheet">
+
+    <style>
+        .form-box {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 { text-align: center; margin-bottom: 25px; color: #333; }
+        form label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        form input[type="number"] { width: 100%; padding: 8px 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #007BFF; color: white; font-size: 16px; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        body { overflow-x: hidden; }
+        .container-xxl, .container { width: 100%; padding-left: 15px; padding-right: 15px; }
+        .hero-header .container { max-width: 100%; }
+        section { padding-left: 15px; padding-right: 15px; }
+        .navbar { padding-left: 15px; padding-right: 15px; }
+    </style>
+</head>
+
+<body>
+    <div class="container-xxl bg-white p-0">
+
+        <!-- Spinner Start -->
+        <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+        </div>
+        <!-- Spinner End -->
+        
+        <!-- Navbar & Hero Start -->
+        <div class="container-xxl position-relative p-0">
+            <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 px-lg-5 py-3 py-lg-0">
+                <a href="#" class="navbar-brand p-0">
+                    <h1 class="text-primary m-0"><i class="fa fa-user-secret" aria-hidden="true"></i>AegisMind</h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="fa fa-bars"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarCollapse">
+                    <div class="navbar-nav ms-auto py-0 pe-4">
+                        <a th:href="@{/user_predict}" class="nav-item nav-link active">Dashboard</a>
+                        <a th:href="@{/user_profile}" class="nav-item nav-link">My Profile</a>
+                    </div>
+                    <a th:href="@{/logout}" class="btn btn-primary py-2 px-4">Logout</a>
+                </div>
+            </nav>
+            
+            <div class="container-xxl py-4 bg-dark hero-header mb-4">
+                <div class="container text-center my-5 pt-5 pb-4">
+                    <h1 class="mb-4" style="color: #ccc;">AegisMind Framework: Adaptive AI-Powered Cyber Defence</h1>
+                </div>
+            </div>
+        </div>
+        <!-- Navbar & Hero End -->
+
+		<div class="row justify-content-center">
+		    <div class="col-12 d-flex justify-content-center" style="max-width: 1000px; margin: auto;">
+		        
+		        <!-- Form Column -->
+		        <div class="flex-grow-1"
+		             th:classappend="${prediction != null or error != null} ? 'col-md-7 me-3' : 'col-md-10'">
+		            <h1 class="text-center mb-4">Profit Prediction</h1>
+		            <form method="POST" th:action="@{/user/predict}">
+		                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+		                <input type="hidden" name="datasetId" th:value="${datasetId}" />
+		                
+		                <div class="row g-3">
+		                    <!-- Left Column -->
+		                    <div class="col-md-6">
+		                        <label>Units Sold:</label>
+		                        <input type="number" step="any" name="units_sold" class="form-control" required>
+
+		                        <label class="mt-3">Manufacturing Price:</label>
+		                        <input type="number" step="any" name="manufacturing_price" class="form-control" required>
+
+		                        <label class="mt-3">Sale Price:</label>
+		                        <input type="number" step="any" name="sale_price" class="form-control" required>
+
+		                        <label class="mt-3">Gross Sales:</label>
+		                        <input type="number" step="any" name="gross_sales" class="form-control" required>
+		                    </div>
+
+		                    <!-- Right Column -->
+		                    <div class="col-md-6">
+		                        <label>Discounts:</label>
+		                        <input type="number" step="any" name="discounts" class="form-control" required>
+
+		                        <label class="mt-3">Sales:</label>
+		                        <input type="number" step="any" name="sales" class="form-control" required>
+								
+		                        <label class="mt-3">COGS:</label>
+		                        <input type="number" step="any" name="cogs" class="form-control" required>
+		                    </div>
+		                </div>
+
+		                <div class="text-center mt-4">
+		                    <button type="submit" class="btn btn-primary px-5">Predict Profit</button>
+		                </div>
+		            </form>
+		        </div>
+
+		        <!-- Prediction Result Column -->
+		        <div th:if="${prediction != null or error != null}" class="col-md-4 mt-5">
+		            <div class="card text-center shadow-lg p-4" 
+		                 style="border-radius: 15px; border: 2px solid #4CAF50; background: #f8f9fa;">
+		                
+		                <h4 class="mb-4 position-relative" 
+		                    style="font-weight: 700; color: #333; display: inline-block; border-bottom: 3px solid #4CAF50; padding-bottom: 5px;">
+		                    Prediction Result 
+		                    <i class="fa fa-angle-down" aria-hidden="true" 
+		                       style="margin-left: 8px; color: #4CAF50;"></i>
+		                </h4>
+		                
+		                <h5 class="mb-3" style="font-weight: 600; color: #555;">Predicted Profit</h5>
+		                
+		                <p th:if="${prediction != null}" 
+		                   th:text="${prediction}" 
+		                   style="font-size: 1.8rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 15px; color:#007bff;">
+		                </p>
+
+		                <p th:if="${error != null}" th:text="${error}" 
+		                   class="text-warning" style="font-weight: 600;"></p>
+
+		            </div>
+		        </div>
+
+		    </div>
+		</div>
+
+		<script>
+		    function playAlertSound() {
+		        var audio = new Audio("@{/alert.mp3}");
+		        audio.play().catch(function(error) {
+		            console.error("Audio play failed: ", error);
+		        });
+		        setTimeout(function() {
+		            audio.pause();
+		            audio.currentTime = 0;
+		        }, 5000);
+		    }
+		</script>
+
+		<script th:if="${prediction != null and prediction != 'BENIGN'}">
+		    window.addEventListener('load', function() {
+		        playAlertSound();
+		    });
+		</script>
+		
+                <!-- SweetAlert Messages -->
+                <th:block th:if="${messages != null}">
+                    <th:block th:each="message : ${messages}">
+                        <script th:if="${message.type != null}">
+                            /*<![CDATA[*/
+                            var msgType = /*[[${message.type}]]*/ 'info';
+                            var msgText = /*[[${message.text}]]*/ '';
+                            if(msgType === 'warning') swal("Warning!", msgText, "warning");
+                            else if(msgType === 'info') swal("Info :)", msgText, "info");
+                            else if(msgType === 'error') swal("Error :)", msgText, "error");
+                            else if(msgType === 'success') swal("Success :)", msgText, "success");
+                            /*]]>*/
+                        </script>
+                    </th:block>
+                </th:block>
+            </div>
+        </div>
+		
+		<!-- Include SweetAlert2 library -->
+		<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+		<!-- SweetAlert notification -->
+		<script th:inline="javascript" th:if="${swalMessage != null}">
+		/*<![CDATA[*/
+		    window.addEventListener('load', function() {
+		        var swalMessage = /*[[${swalMessage}]]*/ 'Default message';
+		        var swalType = /*[[${swalType}]]*/ 'info';
+
+		        Swal.fire({
+		            title: "Notification",
+		            text: swalMessage,
+		            icon: swalType,
+		            confirmButtonText: "OK"
+		        });
+		    });
+		/*]]>*/
+		</script>
+
+
+        <!-- Footer Start -->
+        <div class="container-fluid bg-dark text-light footer pt-5 mt-5 wow fadeIn w-100" data-wow-delay="0.1s">
+            <div class="container-fluid py-5">
+                <div class="row g-5">
+                    <div class="col-lg-4 col-md-6">
+                        <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">Company</h4>
+                        <a class="btn btn-link" th:href="@{/user/dashboard}">Dashboard</a>
+                        <a class="btn btn-link" th:href="@{/user/profile}">My Profile</a>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid border-top pt-3">
+                <div class="row">
+                    <div class="col-12 text-center"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer End -->
+
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+        
+        <!-- JS Libraries -->
+        <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script th:src="@{/user/lib/wow/wow.min.js}"></script>
+        <script th:src="@{/user/lib/easing/easing.min.js}"></script>
+        <script th:src="@{/user/lib/waypoints/waypoints.min.js}"></script>
+        <script th:src="@{/user/lib/counterup/counterup.min.js}"></script>
+        <script th:src="@{/user/lib/owlcarousel/owl.carousel.min.js}"></script>
+        <script th:src="@{/user/lib/tempusdominus/js/moment.min.js}"></script>
+        <script th:src="@{/user/lib/tempusdominus/js/moment-timezone.min.js}"></script>
+        <script th:src="@{/user/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js}"></script>
+        <script th:src="@{/user/js/main.js}"></script>
+
+    </div>
+</body>
+</html>

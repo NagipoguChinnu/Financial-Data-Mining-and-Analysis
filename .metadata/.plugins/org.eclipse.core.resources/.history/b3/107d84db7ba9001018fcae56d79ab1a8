@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <title>Financial Security - Attacks Analysis</title>
+  
+  <meta name="theme-name" content="fin-aegis" />
+  
+  <!-- GOOGLE FONTS -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Slab:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link th:href="@{/admin/plugins/material/css/materialdesignicons.min.css}" rel="stylesheet" />
+  <link th:href="@{/admin/plugins/simplebar/simplebar.css}" rel="stylesheet" />
+  <link th:href="@{/admin/plugins/nprogress/nprogress.css}" rel="stylesheet" />
+  <link th:href="@{/admin/plugins/DataTables/DataTables-1.10.18/css/jquery.dataTables.min.css}" rel="stylesheet" />
+  <link th:href="@{/admin/plugins/jvectormap/jquery-jvectormap-2.0.3.css}" rel="stylesheet" />
+  <link th:href="@{/admin/plugins/daterangepicker/daterangepicker.css}" rel="stylesheet" />
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet"/>
+  <link th:href="@{/admin/plugins/toaster/toastr.min.css}" rel="stylesheet" />
+  <link id="main-css-href" th:href="@{/admin/css/style.css}" rel="stylesheet" />
+  <link href="https://static.vecteezy.com/system/resources/previews/016/463/533/non_2x/accounting-with-cash-money-for-finance-professional-business-logo-design-modern-template-vector.jpg" rel="shortcut icon" />
+  
+  <style>
+    :root {
+      /* Primary Colors: Teal to Indigo Gradient (Modern & Trustworthy) */
+      --header-primary: #14b8a6;
+      --header-secondary: #4f46e5;
+      --header-bg: linear-gradient(135deg, #14b8a6, #4f46e5);
+      /* Body: Light Cyan (Clean & Approachable) */
+      --body-bg: #e0f2fe;
+      --body-accent: #bae6fd;
+      /* Footer: Deep Charcoal (Professional & Grounded) */
+      --footer-bg: #111827;
+      --footer-text: #d1d5db;
+      /* Accent: Vibrant Teal for Buttons/Icons */
+      --accent-primary: #0ea5e9;
+      --accent-rgb: 14, 165, 233;
+      /* Text: Dark Slate for High Contrast */
+      --text-dark: #1f2937;
+      --border-light: #7dd3fc;
+      /* Sidebar: Darker Blue for Professional Look */
+      --sidebar-bg: #1e3a8a;
+      --sidebar-text: #e0f2fe;
+    }
+
+    body {
+      background-color: var(--body-bg);
+      color: var(--text-dark);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Roboto Slab', serif;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .sidebar-dark {
+      background-color: var(--sidebar-bg);
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar-inner .nav-text {
+      color: var(--sidebar-text);
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+
+    .sidebar-inner .sidenav-item-link:hover {
+      background-color: rgba(14, 165, 233, 0.2);
+      color: var(--accent-primary);
+    }
+
+    .app-brand .brand-name {
+      font-family: 'Roboto Slab', serif;
+      font-size: 1.8rem;
+      color: var(--sidebar-text);
+    }
+
+    .navbar {
+      background: var(--header-bg) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-title {
+      font-family: 'Roboto Slab', serif;
+      color: #fff;
+      font-size: 1.4rem;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    .chart-wrapper {
+      max-height: 400px;
+    }
+
+    .btn-warning {
+      background-color: #f59e0b;
+      border-color: #f59e0b;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-warning:hover {
+      background-color: #d97706;
+      border-color: #d97706;
+      transform: translateY(-2px);
+    }
+
+    .table {
+      background-color: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+    }
+
+    .table thead th {
+      background-color: var(--body-accent);
+      color: var(--text-dark);
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border-light);
+      text-align: center;
+    }
+
+    .table tbody td {
+      color: var(--text-dark);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      vertical-align: middle;
+      text-align: center;
+    }
+
+    .thead-dark {
+      background-color: var(--sidebar-bg);
+      color: var(--sidebar-text);
+    }
+
+    .footer {
+      background-color: var(--footer-bg);
+      color: var(--footer-text);
+    }
+
+    .footer a {
+      color: var(--accent-primary);
+    }
+
+    .navbar-right .user-image {
+      border: 2px solid var(--accent-primary);
+    }
+
+    .dropdown-menu {
+      border: 1px solid var(--border-light);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+    }
+
+    .dropdown-link-item {
+      color: var(--text-dark);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .dropdown-link-item:hover {
+      background-color: var(--body-accent);
+      color: var(--accent-primary);
+    }
+
+    h6.btn-warning {
+      font-family: 'Roboto Slab', serif;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .content-wrapper {
+      max-width: 1050px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .container {
+      max-width: 100%;
+    }
+  </style>
+  
+  <script th:src="@{/admin/plugins/nprogress/nprogress.js}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="navbar-fixed sidebar-fixed" id="body">
+  <script>
+    NProgress.configure({ showSpinner: false });
+    NProgress.start();
+  </script>
+
+  <div class="wrapper">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="left-sidebar sidebar-dark" id="left-sidebar">
+      <div id="sidebar" class="sidebar sidebar-with-footer">
+        <div class="app-brand">
+          <a th:href="@{/admin/dashboard}">
+            <img src="https://static.vecteezy.com/system/resources/previews/016/463/533/non_2x/accounting-with-cash-money-for-finance-professional-business-logo-design-modern-template-vector.jpg" alt="FinAegis">
+            <span class="brand-name"><strong style="font-size: 30px;">FINAEGIS</strong></span>
+          </a>
+        </div>
+        <div class="sidebar-left" data-simplebar style="height: 100%;">
+          <ul class="nav sidebar-inner" id="sidebar-menu">
+            <li>
+              <a class="sidenav-item-link" th:href="@{/admin/dashboard}">
+                <i class="mdi mdi-briefcase-account-outline"></i>
+                <span class="nav-text">Dashboard</span>
+              </a>
+            </li>
+
+            <li class="has-sub">
+              <a class="sidenav-item-link" href="javascript:void(0)" data-toggle="collapse" data-target="#email"
+                 aria-expanded="false" aria-controls="email">
+                <i class="mdi mdi-account-group"></i>
+                <span class="nav-text">User Management</span> <b class="caret"></b>
+              </a>
+              <ul class="collapse" id="email" data-parent="#sidebar-menu">
+                <div class="sub-menu">
+                  <li><a class="sidenav-item-link" th:href="@{/admin/pending-users}"><span class="nav-text">Pending Accounts</span></a></li>
+                  <li><a class="sidenav-item-link" th:href="@{/admin/all-users}"><span class="nav-text">Manage Accounts</span></a></li>
+                </div>
+              </ul>
+            </li>
+
+            <li class="has-sub">
+              <a class="sidenav-item-link" href="javascript:void(0)" data-toggle="collapse" data-target="#ui-elements"
+                 aria-expanded="false" aria-controls="ui-elements">
+                <i class="mdi mdi-database"></i>
+                <span class="nav-text">Financial Data</span> <b class="caret"></b>
+              </a>
+              <ul class="collapse" id="ui-elements" data-parent="#sidebar-menu">
+                <div class="sub-menu">
+                  <li><a class="sidenav-item-link" th:href="@{/admin/upload-dataset}"><span class="nav-text">Upload Data</span></a></li>
+                  <li><a class="sidenav-item-link" th:href="@{/admin/view-dataset}"><span class="nav-text">View Data</span></a></li>
+                </div>
+              </ul>
+            </li>
+
+            <li class="has-sub">
+              <a class="sidenav-item-link" href="javascript:void(0)" data-toggle="collapse" data-target="#users"
+                 aria-expanded="false" aria-controls="users">
+                <i class="mdi mdi-calculator"></i>
+                <span class="nav-text">Fraud Detection</span> <b class="caret"></b>
+              </a>
+              <ul class="collapse" id="users" data-parent="#sidebar-menu">
+                <div class="sub-menu">
+                  <li><a class="sidenav-item-link" th:href="@{/admin/alg}"><span class="nav-text">NGRC</span></a></li>
+                  <li><a class="sidenav-item-link" th:href="@{/admin/alg1}"><span class="nav-text">Decision Tree</span></a></li>
+                  <li><a class="sidenav-item-link" th:href="@{/admin/alg2}"><span class="nav-text">Random Forest</span></a></li>
+                  <li><a class="sidenav-item-link" th:href="@{/admin/alg3}"><span class="nav-text">SVM</span></a></li>
+                </div>
+              </ul>
+            </li>
+
+            <li class="has-sub active">
+              <a class="sidenav-item-link" href="javascript:void(0)" data-toggle="collapse" data-target="#authentication"
+                 aria-expanded="true" aria-controls="authentication">
+                <i class="mdi mdi-shield-alert"></i>
+                <span class="nav-text">Financial Threats</span> <b class="caret"></b>
+              </a>
+              <ul class="collapse show" id="authentication" data-parent="#sidebar-menu">
+                <div class="sub-menu">
+                  <li class="active"><a class="sidenav-item-link active" th:href="@{/admin/attacks-analysis}"><span class="nav-text">Threat Analysis</span></a></li>
+                  <li><a class="sidenav-item-link" th:href="@{/admin/graph-analysis}"><span class="nav-text">Graph Analysis</span></a></li>
+                </div>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PAGE WRAPPER -->
+    <div class="page-wrapper">
+      <header class="main-header" id="header">
+        <nav class="navbar navbar-expand-lg navbar-light" id="navbar">
+          <button id="sidebar-toggler" class="sidebar-toggle"><span class="sr-only">Toggle navigation</span></button>
+          <span class="page-title">Financial Threat Analysis</span>
+          <div class="navbar-right">
+            <ul class="nav navbar-nav">
+              <li class="dropdown user-menu">
+                <button class="dropdown-toggle nav-link" data-toggle="dropdown">
+                  <img src="https://static.vecteezy.com/system/resources/previews/016/463/533/non_2x/accounting-with-cash-money-for-finance-professional-business-logo-design-modern-template-vector.jpg" class="user-image rounded-circle" alt="Admin"/>
+                  <span class="d-none d-lg-inline-block">Admin</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right">
+                  <li class="dropdown-footer">
+                    <a class="dropdown-link-item" th:href="@{/admin/login}"><i class="mdi mdi-logout"></i> Log Out</a>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </header>
+
+      <div class="content-wrapper">
+        <h6 class="btn btn-warning btn-xs pull-right">Financial Threat Distribution</h6>
+
+        <div class="card-body">
+          <div class="chart-wrapper">
+            <div class="container">
+              <!-- Thymeleaf Loop for datasets -->
+              <div class="dataset-analysis mb-5">
+                <h2>Financial Threat Analysis</h2>
+
+                <table class="table table-bordered table-striped mt-2">
+                  <thead class="thead-dark">
+                    <tr>
+                      <th>Threat Type</th>
+                      <th>Transaction Count</th>
+                      <th>Percentage (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Fraudulent Transactions</td>
+                      <td>36000</td>
+                      <td>72</td>
+                    </tr>
+                    <tr>
+                      <td>Legitimate Transactions</td>
+                      <td>9000</td>
+                      <td>18</td>
+                    </tr>
+                    <tr>
+                      <td>Phishing Attempts</td>
+                      <td>1126</td>
+                      <td>2.25</td>
+                    </tr>
+                    <tr>
+                      <td>Money Laundering</td>
+                      <td>0</td>
+                      <td>0</td>
+                    </tr>
+                    <tr>
+                      <td>Identity Theft</td>
+                      <td>0</td>
+                      <td>0</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <!-- Chart.js Bar Chart -->
+                <canvas id="barChart" width="600" height="250"></canvas>
+
+                <!-- Chart.js script -->
+                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                <script>
+                  var ctx = document.getElementById('barChart').getContext('2d');
+                  var barChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                      labels: ['Fraudulent Transactions', 'Legitimate Transactions', 'Phishing Attempts', 'Money Laundering', 'Identity Theft'],
+                      datasets: [{
+                        label: 'Percentage of Threats',
+                        data: [72, 18, 2.25, 0, 0],
+                        backgroundColor: 'rgba(14, 165, 233, 0.7)',
+                        borderColor: 'rgba(14, 165, 233, 1)',
+                        borderWidth: 1
+                      }]
+                    },
+                    options: {
+                      responsive: true,
+                      plugins: {
+                        legend: { position: 'right' },
+                        title: { display: true, text: 'Financial Threats - Distribution Analysis' }
+                      },
+                      scales: {
+                        y: {
+                          beginAtZero: true,
+                          title: { display: true, text: 'Percentage (%)' }
+                        }
+                      }
+                    }
+                  });
+                </script>
+
+                <hr>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="footer mt-auto">
+        <div class="copyright bg-white text-center">
+          <p>&copy; <span th:text="${#dates.format(#dates.createNow(),'yyyy')}"></span> Copyright by <a class="text-primary" href="https://FinAegis.in" target="_blank">FinAegis</a>.</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- JS Assets -->
+  <script th:src="@{/admin/plugins/jquery/jquery.min.js}"></script>
+  <script th:src="@{/admin/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
+  <script th:src="@{/admin/plugins/simplebar/simplebar.min.js}"></script>
+  <script src="https://unpkg.com/hotkeys-js/dist/hotkeys.min.js"></script>
+  <script th:src="@{/admin/plugins/apexcharts/apexcharts.js}"></script>
+  <script th:src="@{/admin/plugins/DataTables/DataTables-1.10.18/js/jquery.dataTables.min.js}"></script>
+  <script th:src="@{/admin/plugins/jvectormap/jquery-jvectormap-2.0.3.min.js}"></script>
+  <script th:src="@{/admin/plugins/jvectormap/jquery-jvectormap-world-mill.js}"></script>
+  <script th:src="@{/admin/plugins/jvectormap/jquery-jvectormap-us-aea.js}"></script>
+  <script th:src="@{/admin/plugins/daterangepicker/moment.min.js}"></script>
+  <script th:src="@{/admin/plugins/daterangepicker/daterangepicker.js}"></script>
+  <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+  <script th:src="@{/admin/plugins/toaster/toastr.min.js}"></script>
+  <script th:src="@{/admin/js/mono.js}"></script>
+  <script th:src="@{/admin/js/chart.js}"></script>
+  <script th:src="@{/admin/js/map.js}"></script>
+  <script th:src="@{/admin/js/custom.js}"></script>
+</body>
+</html>
